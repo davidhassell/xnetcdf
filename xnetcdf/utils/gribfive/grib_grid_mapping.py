@@ -7,6 +7,7 @@ import warnings
 import numpy as np
 
 from .grib_cf_metadata import (_build_cell_bounds)
+from .grib_mesh import _apply_icon_mesh
 from .netcdf_dataset import NetCDFDataset
 from .grib_utils import (_field_meta, _unique_name, _grid_type)
 
@@ -726,7 +727,7 @@ def _apply_reduced_rotated_gg_grid_mapping(spec, field):
     )
 
 
-def _apply_grid_mapping(spec, ds):
+def _apply_grid_mapping(spec, ds, unstructured_grid_file=None):
     """Add CF grid mapping information for supported grids.
 
     GRIB ``healpix`` and ``reduced_rotated_gg`` grids get a grid
@@ -755,6 +756,11 @@ def _apply_grid_mapping(spec, ds):
             The source of *spec*, of which only the first field is
             inspected.
 
+        unstructured_grid_file: `str`, path-like or `None`
+            The horizontal grid file of an unstructured ICON grid,
+            which defines the mesh topology. Ignored for other
+            grids.
+
     :Returns:
 
         `NetCDFDataset`
@@ -762,6 +768,9 @@ def _apply_grid_mapping(spec, ds):
     """
     field = ds[0]
     grid_type = _grid_type(field)
+    if grid_type == "ICON":
+        return _apply_icon_mesh(spec, field, unstructured_grid_file)
+
     if grid_type == "healpix":
         return _apply_healpix_grid_mapping(spec, field)
 

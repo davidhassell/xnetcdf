@@ -402,3 +402,129 @@ def test_cf_attrs_from_proj():
         )
         is None
     )
+
+
+class _IconField:
+    """A stand-in for a field on an ICON grid."""
+
+    def __init__(self, uuid):
+        self.uuid = uuid
+
+    def get(self, key, default=None):
+        return self.uuid if key == "uuidOfHGrid" else default
+
+
+_ICON_UUID = "a27b8de6-18c4-11e4-820a-b5b098c6a5c0"
+
+
+def _icon_spec():
+    """Cell-centre data on a 4-cell grid, as the converter makes it."""
+    from xnetcdf.utils.gribfive.netcdf_dataset import NetCDFDataset
+
+    return NetCDFDataset(
+        dimensions={"values": 4},
+        coord_vars={},
+        data_vars={
+            "2t": (("values",), np.arange(4.0), {"units": "K"}),
+            "scalar": ((), np.array(1.0), {}),
+        },
+        aux_vars={
+            "latitude": (("values",), np.zeros(4), {}),
+            "longitude": (("values",), np.zeros(4), {}),
+        },
+        global_attrs={},
+    )
+
+
+@pytest.fixture
+def icon_grid_file(tmp_path):
+    """The smallest closed ICON grid: a tetrahedron."""
+    import netCDF4
+
+    path = tmp_path / "icon_grid.nc"
+    with netCDF4.Dataset(path, "w") as nc:
+        nc.uuidOfHGrid = _ICON_UUID.replace("-", "").upper()
+        nc.createDimension("cell", 4)
+        nc.createDimension("vertex", 4)
+        nc.createDimension("nv", 3)
+        lon = nc.createVariable("vlon", "f8", ("vertex",))
+        lon.units = "radian"
+        lon[:] = np.deg2rad([0.0, 120.0, -120.0, 0.0])
+        lat = nc.createVariable("vlat", "f8", ("vertex",))
+        lat.units = "radian"
+        lat[:] = np.deg2rad([-19.5, -19.5, -19.5, 90.0])
+        # ICON stores the vertices of each cell as (nv, cell), 1-based
+        faces = nc.createVariable("vertex_of_cell", "i4", ("nv", "cell"))
+        faces[:] = np.array([[1, 1, 2, 1], [2, 3, 3, 2], [3, 4, 4, 4]])
+
+    return path
+
+
+def test_icon_mesh_from_grid_file(icon_grid_file):
+    """An ICON grid file makes a CF-UGRID mesh topology."""
+    from xnetcdf.utils.gribfive.grib_mesh import _apply_icon_mesh
+
+    spec = _apply_icon_mesh(
+        _icon_spec(), _IconField(_ICON_UUID.replace("-", "")), icon_grid_file
+    )
+    assert spec.dimensions == {"values": 4, "mesh_node": 4, "mesh_nv": 3}
+
+    mesh = spec.aux_vars["mesh"]
+    assert mesh[0] == ()
+    assert mesh[2]["cf_role"] == "mesh_topology"
+    assert mesh[2]["topology_dimension"] == 2
+    assert mesh[2]["node_coordinates"] == "mesh_node_x mesh_node_y"
+    assert mesh[2]["face_node_connectivity"] == "mesh_face_nodes"
+    assert mesh[2]["face_coordinates"] == "longitude latitude"
+
+    # Nodes are in degrees, not radians
+    x, y = spec.aux_vars["mesh_node_x"], spec.aux_vars["mesh_node_y"]
+    assert x[0] == y[0] == ("mesh_node",)
+    assert x[2]["units"] == "degrees_east"
+    assert y[2]["units"] == "degrees_north"
+    np.testing.assert_allclose(x[1], [0, 120, -120, 0])
+    np.testing.assert_allclose(y[1], [-19.5, -19.5, -19.5, 90])
+
+    # Each cell has its own three nodes, as (cell, nv)
+    dims, faces, attrs = spec.aux_vars["mesh_face_nodes"]
+    assert dims == ("values", "mesh_nv")
+    assert attrs["start_index"] == 1
+    assert attrs["cf_role"] == "face_node_connectivity"
+    np.testing.assert_array_equal(
+        faces, [[1, 2, 3], [1, 3, 4], [2, 3, 4], [1, 2, 4]]
+    )
+
+    # Only variables on the cells are on the mesh
+    assert spec.data_vars["2t"][2] == {
+        "units": "K",
+        "mesh": "mesh",
+        "location": "face",
+    }
+    assert spec.data_vars["scalar"][2] == {}
+
+
+def test_icon_mesh_wrong_grid_file(icon_grid_file):
+    """A grid file for different data is an error."""
+    from xnetcdf.utils.gribfive.grib_mesh import _apply_icon_mesh
+
+    with pytest.raises(ValueError, match="uuidOfHGrid"):
+        _apply_icon_mesh(
+            _icon_spec(), _IconField("0123456789abcdef" * 2), icon_grid_file
+        )
+
+    spec = _icon_spec()
+    spec.dimensions["values"] = 5
+    spec.aux_vars["latitude"] = (("values",), np.zeros(5), {})
+    with pytest.raises(ValueError, match="4 cells"):
+        _apply_icon_mesh(spec, _IconField(_ICON_UUID), icon_grid_file)
+
+
+def test_icon_mesh_without_grid_file_warns():
+    """No grid file means centres only, with a warning that says so."""
+    from xnetcdf.utils.gribfive.grib_mesh import _apply_icon_mesh
+
+    spec = _icon_spec()
+    with pytest.warns(UserWarning, match="cell bounds and connectivity"):
+        assert _apply_icon_mesh(spec, _IconField(_ICON_UUID), None) is spec
+
+    assert "mesh" not in spec.aux_vars

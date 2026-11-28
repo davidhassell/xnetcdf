@@ -2036,6 +2036,10 @@ class Dataset(Group):
               pressure coordinates to decreasing. ``'squeeze'``
               (default `True`) drops size 1, non-horizontal
               dimensions from the data variables.
+              ``'unstructured_grid_file'`` (default `None`) is the
+              ICON horizontal grid file that defines the CF-UGRID
+              mesh of data on an unstructured ICON grid. Without it
+              only the cell centres are created, with a warning.
 
             For example: ``{'from_source_options': {'name':
             'stream'}, 'profile_options': {'name': 'mars',

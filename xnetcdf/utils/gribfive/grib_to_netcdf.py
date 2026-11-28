@@ -2139,7 +2139,12 @@ def _name_coordinates_after_standard_names(spec):
     return spec
 
 
-_MAPPING_KEYS = ("calendar", "decreasing_atmos_pressure", "squeeze")
+_MAPPING_KEYS = (
+    "calendar",
+    "decreasing_atmos_pressure",
+    "squeeze",
+    "unstructured_grid_file",
+)
 
 
 def _options_section(options, name):
@@ -2204,6 +2209,7 @@ def _parse_options(mapping, from_source_options, profile_options):
         "calendar": CF_CALENDAR,
         "decreasing_atmos_pressure": True,
         "squeeze": True,
+        "unstructured_grid_file": None,
         **mapping,
     }
 
@@ -2275,6 +2281,17 @@ def grib_to_netcdf_dataset(
               ``"mars"``). Singleton ``level_type`` / ``levtype``
               dimensions are always squeezed and folded onto the
               vertical coordinate as a ``level_type`` attribute.
+
+            * ``'unstructured_grid_file'``: `str`, path-like or
+              `None`, default `None`. For data on an unstructured
+              ICON grid, the ICON horizontal grid file (netCDF) that
+              has the same ``uuidOfHGrid`` as the GRIB. The GRIB
+              only gives the cell centres, so the file is needed to
+              create the CF-UGRID mesh topology (node coordinates
+              and face to node connectivity), which defines the
+              cells. If it is not given then a warning is issued,
+              and only the cell centre latitudes and longitudes are
+              created. It is ignored for other grids.
 
             Setting to `None` (the default) is equivalent to
             providing an empty dictionary.
@@ -2357,7 +2374,9 @@ def grib_to_netcdf_dataset(
       grids, in place of the computed latitude and longitude
       coordinates. Reduced Gaussian grids have a single horizontal
       ``values`` dimension, with latitude and longitude as auxiliary
-      coordinates.
+      coordinates. Data on unstructured ICON grids also get a
+      CF-UGRID mesh topology, if the ICON grid file is provided (see
+      *mapping*).
 
     * Sets a ``_FillValue``, and returns missing points as that value
       instead of NaN.
@@ -2438,4 +2457,6 @@ def grib_to_netcdf_dataset(
     spec = _layer_dimension_to_depth(spec)
     spec = _apply_vertical_fixes(spec, ds)
     spec = _name_coordinates_after_standard_names(spec)
-    return _apply_grid_mapping(spec, ds)
+    return _apply_grid_mapping(
+        spec, ds, unstructured_grid_file=mapping["unstructured_grid_file"]
+    )

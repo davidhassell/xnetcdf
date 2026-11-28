@@ -207,7 +207,7 @@ def test_lazy_tensor_array_pickles(data_dir):
         np.testing.assert_allclose(copy[0], full[0])
 
 
-@pytest.mark.parametrize("scheduler", ["threads", "synchronous"])
+@pytest.mark.parametrize("scheduler", ["threads", "synchronous", "processes"])
 def test_lazy_tensor_array_as_dask_array(data_dir, scheduler):
     """A dask array made from a LazyTensorArray computes correctly."""
     da = pytest.importorskip("dask.array")

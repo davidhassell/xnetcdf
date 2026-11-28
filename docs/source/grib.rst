@@ -66,13 +66,47 @@ and takes the ``earthkit_options`` sections as keyword arguments:
    ... )
    >>> f["t"].shape
 
+Unstructured ICON grids
+-----------------------
+
+A GRIB message on an unstructured ICON grid gives only the cell
+centres (`earthkit` finds their latitudes and longitudes from the grid's
+``uuidOfHGrid``, by downloading the grid's centres from ECMWF the first
+time that they are needed). The cell vertices, which a CF-UGRID mesh
+topology needs, are only in the ICON horizontal grid file for that
+``uuidOfHGrid``, which has to be provided with the
+``unstructured_grid_file`` mapping option:
+
+.. code-block:: python
+
+   >>> nc = xnetcdf.Dataset(
+   ...     "icon.grib2",
+   ...     earthkit_options={
+   ...         "mapping": {
+   ...             "unstructured_grid_file": "icon_grid_0026_R03B07_G.nc"
+   ...         }
+   ...     },
+   ... )
+
+The data then have ``mesh`` and ``location="face"`` attributes, and a
+``mesh`` topology variable defines the nodes and the connectivity of
+each cell. The grid file is checked against the GRIB's ``uuidOfHGrid``.
+
+Without the grid file a warning is issued, and the data have only the
+cell centre latitudes and longitudes. That is enough for many
+purposes, such as taking a maximum, but not for anything that needs
+the cells or their neighbours, such as regridding. The connectivity is
+not guessed.
+
 Limitations
 -----------
 
 * GRIB1 is supported on a best-effort basis, since it has less
   metadata to build CF from.
 
-* Unstructured grids are not yet supported.
+* Of the unstructured grids, only ICON is supported, and only for data
+  at the cell centres (not the edges or vertices of the mesh). Only the
+  face to node connectivity is created.
 
 * Reduced Gaussian grids are not yet supported, because they await
   CF-1.14.
