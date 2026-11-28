@@ -4,7 +4,7 @@ import earthkit.data as ekd
 import numpy as np
 import pytest
 
-from xnetcdf.utils.grfive.grib_to_netcdf import (
+from xnetcdf.utils.gribfive.grib_to_netcdf import (
     LazyTensorArray,
     _field_meta,
     _projected_grid_definition,
@@ -172,7 +172,7 @@ def test_lazy_tensor_array_shared_file_lock_and_threads(data_dir):
 def test_lazy_tensor_array_lock_pickles():
     import pickle
 
-    from xnetcdf.utils.grfive.grib_to_netcdf import _PicklableLock
+    from xnetcdf.utils.gribfive.grib_to_netcdf import _PicklableLock
 
     lock = _PicklableLock()
     copy = pickle.loads(pickle.dumps(lock))
@@ -483,7 +483,7 @@ def test_surface_level_type_is_a_variable_attribute(data_dir):
 
 
 def test_compute_1d_spatial_bounds():
-    from xnetcdf.utils.grfive.grib_to_netcdf import _compute_1d_spatial_bounds as f
+    from xnetcdf.utils.gribfive.grib_to_netcdf import _compute_1d_spatial_bounds as f
 
     np.testing.assert_allclose(
         f("longitude", np.array([0.0, 10.0, 20.0])),
@@ -509,7 +509,7 @@ def test_compute_1d_spatial_bounds():
 
 
 def test_horizontal_bounds_only_where_midpoints_are_valid(data_dir):
-    from xnetcdf.utils.grfive.grib_to_netcdf import (
+    from xnetcdf.utils.gribfive.grib_to_netcdf import (
         _build_cell_bounds,
         _compute_1d_spatial_bounds as f,
     )
@@ -653,7 +653,7 @@ def test_rotated_grid_with_rotation_angle_is_unchanged(
 
 def test_grib_cell_methods_use_existing_time_axis():
     """cell_methods never names the forecast reference time."""
-    from xnetcdf.utils.grfive.grib_cf_metadata import _format_cell_methods
+    from xnetcdf.utils.gribfive.grib_cf_metadata import _format_cell_methods
 
     hints = ("sum", None)
     assert _format_cell_methods(("forecast_reference_time",), hints) is None
@@ -1112,7 +1112,7 @@ def test_earthkit_backend_library(data_dir):
 def test_cf_attrs_from_proj():
     """CF grid mapping attributes are derived from the PROJ definition."""
     pytest.importorskip("pyproj")
-    from xnetcdf.utils.grfive.grib_grid_mapping import _cf_attrs_from_proj
+    from xnetcdf.utils.gribfive.grib_grid_mapping import _cf_attrs_from_proj
 
     attrs = _cf_attrs_from_proj(
         "+proj=lcc +lat_0=40 +lon_0=-100 +lat_1=33 +lat_2=45 "

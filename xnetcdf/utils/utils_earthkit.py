@@ -9,7 +9,7 @@ _MAPPING_KEYS = ("calendar", "decreasing_atmos_pressure", "squeeze")
 
 
 def earthkit_parse_options(options):
-    """Parse the ``earthkit_options`` into keywords for `grfive.File`.
+    """Parse the ``earthkit_options`` into keywords for `gribfive.File`.
 
     The options are in separate sections, so that the keywords of
     `earthkit.data.from_source`, of the `earthkit.data` profile, and of
@@ -25,7 +25,7 @@ def earthkit_parse_options(options):
     :Returns:
 
         `dict`
-            Keyword arguments for `grfive.File`.
+            Keyword arguments for `gribfive.File`.
 
     """
     options = dict(options or {})
@@ -120,14 +120,14 @@ def earthkit_read(dataset, options):
 
     :Returns:
 
-        (`grfive.File`, `dict`, library)
+        (`gribfive.File`, `dict`, library)
             The opened dataset, the dataset's global attributes, and
             the `earthkit.data` library itself.
 
     """
     import earthkit.data as ekd
 
-    from .grfive import File
+    from .gribfive import File
 
     kwargs = earthkit_parse_options(options)
 

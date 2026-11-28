@@ -50,17 +50,17 @@ define the dimensions (``'profile'``), and for the mapping to CF
 
 See `xnetcdf.Dataset` for all of the options.
 
-Using ``grfive`` directly
+Using ``gribfive`` directly
 -------------------------
 
 The conversion of GRIB to a netCDF-4 like view is provided by the
-``xnetcdf.grfive`` package (which calls `earthkit.data`), whose
-`xnetcdf.grfive.File` has the same read-only API as `pyfive.File` and
+``xnetcdf.gribfive`` package (which calls `earthkit.data`), whose
+`xnetcdf.gribfive.File` has the same read-only API as `pyfive.File` and
 `umfive.File`. It can be used on its own, without `xnetcdf.Dataset`:
 
 .. code-block:: python
 
-   >>> f = xnetcdf.grfive.File("era5.grib")
+   >>> f = xnetcdf.gribfive.File("era5.grib")
    >>> f["t"].shape
 
 Limitations
