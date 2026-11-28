@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 
 from .grib_cf_metadata import (_build_cell_bounds)
@@ -184,6 +186,68 @@ _PROJECTED_GRID_TYPES = {
 }
 
 
+# `pyproj.CRS.to_cf` items that describe names or defaults, rather than
+# the grid mapping
+_CF_NAME_ATTRS = (
+    "crs_wkt",
+    "geographic_crs_name",
+    "projected_crs_name",
+    "horizontal_datum_name",
+    "reference_ellipsoid_name",
+    "prime_meridian_name",
+    "longitude_of_prime_meridian",
+)
+
+
+def _cf_attrs_from_proj(proj):
+    """Return the CF grid mapping attributes of a PROJ definition.
+
+    The attributes are those of `pyproj.CRS.to_cf`, without the names
+    and WKT, with floating point noise removed, and with a sphere
+    described by its axes alone.
+
+    :Returns:
+
+        `dict` or `None`
+            The attributes, or `None` if `pyproj` is not available or
+            can't describe the CRS (it can't for the spherical
+            ``lambert_azimuthal_equal_area`` and
+            ``lambert_cylindrical_equal_area``).
+
+    """
+    try:
+        import pyproj
+    except ImportError:
+        return
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        try:
+            cf = pyproj.CRS.from_proj4(proj).to_cf()
+        except Exception:
+            return
+
+    if "grid_mapping_name" not in cf:
+        return
+
+    attrs = {}
+    for key, value in cf.items():
+        if key in _CF_NAME_ATTRS:
+            continue
+
+        if isinstance(value, (tuple, list)):
+            value = [round(float(v), 9) for v in value]
+        elif isinstance(value, float):
+            value = round(value, 9)
+
+        attrs[key] = value
+
+    if attrs.get("semi_major_axis") == attrs.get("semi_minor_axis"):
+        attrs.pop("inverse_flattening", None)
+
+    return attrs
+
+
 def _projected_grid_definition(field):
     """Return the CF grid mapping and PROJ definition of a projected grid.
 
@@ -200,6 +264,8 @@ def _projected_grid_definition(field):
         return
 
     a, b = earth
+    # Attributes that CF requires but `pyproj.CRS.to_cf` may omit
+    required = {}
     axes = {"semi_major_axis": a, "semi_minor_axis": b}
     proj_axes = f"+a={a!r} +b={b!r}"
 
@@ -250,6 +316,7 @@ def _projected_grid_definition(field):
             "latitude_of_projection_origin": pole,
             "standard_parallel": lad,
         }
+        required["latitude_of_projection_origin"] = pole
         proj = f"+proj=stere +lat_0={pole!r} +lat_ts={lad!r} +lon_0={orient!r}"
     elif grid_type == "mercator":
         lad, lon0 = get("LaDInDegrees"), get("orientationOfTheGridInDegrees")
@@ -265,8 +332,20 @@ def _projected_grid_definition(field):
     else:
         return
 
-    attrs.update(axes)
-    return attrs, f"{proj} {proj_axes} +units=m +no_defs"
+    proj = f"{proj} {proj_axes} +units=m +no_defs"
+
+    # Prefer the attributes that pyproj derives from the CRS, so that
+    # they are always consistent with it. Use ours if it can't.
+    cf_attrs = _cf_attrs_from_proj(proj)
+    if cf_attrs is None:
+        attrs.update(axes)
+    else:
+        attrs = cf_attrs
+
+    for key, value in required.items():
+        attrs.setdefault(key, value)
+
+    return attrs, proj
 
 
 def _projected_coordinates(field, proj, ny, nx):

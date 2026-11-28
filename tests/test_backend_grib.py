@@ -1107,3 +1107,27 @@ def test_earthkit_backend_library(data_dir):
     with xnetcdf.Dataset(fieldlist, backend="earthkit") as ds:
         assert ds.backend_library is not ekd
         assert ds.backend_library.__name__ == MyFieldList.__module__.split(".")[0]
+
+
+def test_cf_attrs_from_proj():
+    """CF grid mapping attributes are derived from the PROJ definition."""
+    pytest.importorskip("pyproj")
+    from xnetcdf.utils.grfive.grib_grid_mapping import _cf_attrs_from_proj
+
+    attrs = _cf_attrs_from_proj(
+        "+proj=lcc +lat_0=40 +lon_0=-100 +lat_1=33 +lat_2=45 "
+        "+a=6371229 +b=6371229 +units=m"
+    )
+    assert attrs["grid_mapping_name"] == "lambert_conformal_conic"
+    assert attrs["standard_parallel"] == [33.0, 45.0]
+    # No names, WKT or inverse flattening for a sphere
+    assert "crs_wkt" not in attrs
+    assert "inverse_flattening" not in attrs
+
+    # pyproj can't describe a spherical LAEA, so the caller falls back
+    assert (
+        _cf_attrs_from_proj(
+            "+proj=laea +lat_0=52 +lon_0=10 +a=6371229 +b=6371229 +units=m"
+        )
+        is None
+    )
