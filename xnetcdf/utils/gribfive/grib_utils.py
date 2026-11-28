@@ -97,9 +97,15 @@ def _grid_type(field):
     Uses `earthkit`'s parsed ``field.geography.grid_type()``, falling
     back to the GRIB ``gridType`` key.
 
+    :Parameters:
+
+        field: `earthkit.data.Field`
+            The GRIB field.
+
     :Returns:
 
         `str` or `None`
+            The grid type, or `None` if it is not defined.
 
     """
     try:
@@ -110,6 +116,11 @@ def _grid_type(field):
 
 def _default_fill_value(dtype):
     """Return the default netCDF `_FillValue` for a floating dtype.
+
+    :Parameters:
+
+        dtype: `numpy.dtype` or dtype-like
+            The data type.
 
     :Returns:
 

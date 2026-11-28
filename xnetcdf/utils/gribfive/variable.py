@@ -9,7 +9,19 @@ _printoptions = {"precision": 17, "floatmode": "maxprec"}
 
 
 def _sorted_dict(d):
-    """Return a dictionary sorted by its keys."""
+    """Return a dictionary sorted by its keys.
+
+    :Parameters:
+
+        d: `dict`
+            The dictionary.
+
+    :Returns:
+
+        `dict`
+            A new dictionary with the same items, in key order.
+
+    """
     return {name: value for name, value in sorted(d.items())}
 
 
@@ -81,7 +93,13 @@ class _Mixin:
 
     @property
     def dtype(self):
-        """The format of the elements in the array."""
+        """The format of the elements in the array.
+
+        :Returns:
+
+            `numpy.dtype`
+
+        """
         return self._dtype
 
     @property
@@ -265,7 +283,15 @@ class _Mixin:
 
     @property
     def fillvalue(self):
-        """Fillvalue of the data."""
+        """Fillvalue of the data.
+
+        :Returns:
+
+            scalar or `None`
+                The ``missing_value`` attribute if set, otherwise the
+                ``_FillValue`` attribute, otherwise `None`.
+
+        """
         mdi = self.attrs.get("missing_value")
         if mdi is None:
             mdi = self.attrs.get("_FillValue")
@@ -277,6 +303,11 @@ class _Mixin:
         """Boolean indicator if the fletcher32 filter was applied.
 
         Provided for compatibility with the `pyfive` API.
+
+        :Returns:
+
+            `bool`
+                Always `False`.
 
         """
         return False
@@ -295,6 +326,11 @@ class _Mixin:
         """Boolean indicator if shuffle filter was applied.
 
         Provided for compatibility with the `pyfive` API.
+
+        :Returns:
+
+            `bool`
+                Always `False`.
 
         """
         return False

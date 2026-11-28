@@ -156,11 +156,29 @@ class _PicklableLock:
             )
 
     def acquire(self, *args, **kwargs):
-        """Acquire the lock."""
+        """Acquire the lock.
+
+        :Parameters:
+
+            args, kwargs: optional
+                Passed to the underlying `threading.RLock.acquire`.
+
+        :Returns:
+
+            `bool`
+                Whether the lock was acquired.
+
+        """
         return self._lock.acquire(*args, **kwargs)
 
     def release(self):
-        """Release the lock."""
+        """Release the lock.
+
+        :Returns:
+
+            `None`
+
+        """
         self._lock.release()
 
     def __enter__(self):
@@ -633,12 +651,27 @@ class LazyTensorArray:
 
     @property
     def nbytes(self):
-        """Total uncompressed size in bytes of the full array."""
+        """Total uncompressed size in bytes of the full array.
+
+        :Returns:
+
+            `int`
+
+        """
         return self.size * self.dtype.itemsize
 
     @property
     def chunks(self):
-        """Natural GRIB field-aligned chunk shape for this array."""
+        """Natural GRIB field-aligned chunk shape for this array.
+
+        :Returns:
+
+            `tuple` of `int`
+                A chunk size of 1 for each non-horizontal dimension,
+                and the field shape for the horizontal ones, so that
+                each chunk is a whole GRIB field.
+
+        """
         field_shape = tuple(
             int(n)
             for n in getattr(self.tensor, "field_shape", self.shape[-2:])
@@ -1607,7 +1640,21 @@ _LAND_LAYER_KEY = "scaledValueOfFirstFixedSurface"
 
 
 def _is_grib2_land_layer(field):
-    """Whether a field is on a GRIB2 layer below the land surface."""
+    """Whether a field is on a GRIB2 layer below the land surface.
+
+    :Parameters:
+
+        field: `earthkit.data.Field`
+            The GRIB field.
+
+    :Returns:
+
+        `bool`
+            Whether the field is of GRIB edition 2 and has the
+            ``depth_below_land_layer`` level type. `False` if that
+            can't be determined.
+
+    """
     try:
         return (
             _field_meta(field, "edition") == 2
@@ -1618,7 +1665,20 @@ def _is_grib2_land_layer(field):
 
 
 def _has_grib2_land_layers(ds):
-    """Whether any field is on a GRIB2 layer below the land surface."""
+    """Whether any field is on a GRIB2 layer below the land surface.
+
+    :Parameters:
+
+        ds: `earthkit.data.FieldList`
+            The fields.
+
+    :Returns:
+
+        `bool`
+            Whether any field is on a GRIB2 land layer (see
+            `_is_grib2_land_layer`).
+
+    """
     return any(_is_grib2_land_layer(f) for f in ds)
 
 

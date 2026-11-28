@@ -59,6 +59,16 @@ def _has_rotation_angle(field):
     not be checked against anything. Such grids are left as `earthkit`
     presents them.
 
+    :Parameters:
+
+        field: `earthkit.data.Field`
+            The GRIB field.
+
+    :Returns:
+
+        `bool`
+            Whether the angle of rotation is non-zero.
+
     """
     return bool(float(_field_meta(field, "angleOfRotationInDegrees") or 0))
 
@@ -70,6 +80,16 @@ def _rotated_pole_attrs(field):
     the CF north pole ``(-lat_s, lon_s + 180)``, with
     ``north_pole_grid_longitude`` of 0 (grids with a non-zero
     ``angleOfRotation`` are not supported, see `_has_rotation_angle`).
+
+    :Parameters:
+
+        field: `earthkit.data.Field`
+            The GRIB field of a rotated grid.
+
+    :Returns:
+
+        `dict`
+            The ``rotated_latitude_longitude`` grid mapping attributes.
 
     """
     south_lat = float(_field_meta(field, "latitudeOfSouthernPoleInDegrees"))
@@ -90,6 +110,25 @@ def _replace_true_lat_lon_with_grid_mapping(spec, gm_name, gm_attrs):
     messages), and a scalar grid mapping variable is added and
     referenced by every data variable that spans a horizontal
     dimension of the removed coordinates.
+
+    :Parameters:
+
+        spec: `NetCDFDataset`
+            The dataset.
+
+        gm_name: `str`
+            The preferred name of the grid mapping variable. It is
+            made unique within the dataset.
+
+        gm_attrs: `dict`
+            The attributes of the grid mapping variable.
+
+    :Returns:
+
+        `NetCDFDataset`
+            A new dataset with the grid mapping, or *spec* itself if
+            it does not have 1-d latitude and longitude coordinates
+            that share a dimension.
 
     """
     lat_dims = spec.aux_vars.get("latitude", ((),))[0]
@@ -136,7 +175,21 @@ def _replace_true_lat_lon_with_grid_mapping(spec, gm_name, gm_attrs):
 
 
 def _grib_earth_shape(field):
-    """Return the ``(semi_major, semi_minor)`` axes in metres, or `None`."""
+    """Return the axes of the earth shape defined by a GRIB field.
+
+    :Parameters:
+
+        field: `earthkit.data.Field`
+            The GRIB field, of edition 1 or 2.
+
+    :Returns:
+
+        `tuple` or `None`
+            The ``(semi_major, semi_minor)`` axes in metres, or `None`
+            if the shape of the earth is not supported or is
+            incompletely defined.
+
+    """
     if _field_meta(field, "edition") == 1:
         if _field_meta(field, "earthIsOblate"):
             return 6378160.0, 6356775.0  # IAU 1965
@@ -206,6 +259,11 @@ def _cf_attrs_from_proj(proj):
     and WKT, with floating point noise removed, and with a sphere
     described by its axes alone.
 
+    :Parameters:
+
+        proj: `str`
+            The PROJ definition of the CRS.
+
     :Returns:
 
         `dict` or `None`
@@ -250,6 +308,11 @@ def _cf_attrs_from_proj(proj):
 
 def _projected_grid_definition(field):
     """Return the CF grid mapping and PROJ definition of a projected grid.
+
+    :Parameters:
+
+        field: `earthkit.data.Field`
+            The GRIB field.
 
     :Returns:
 
@@ -352,8 +415,24 @@ def _projected_coordinates(field, proj, ny, nx):
     """Return 1-d projection ``(y, x)`` coordinates in metres.
 
     The coordinates are derived from the first grid point and the grid
-    increments, in the same order as the field's data, or `None` if
-    `pyproj` is not available.
+    increments, in the same order as the field's data.
+
+    :Parameters:
+
+        field: `earthkit.data.Field`
+            The GRIB field.
+
+        proj: `str`
+            The PROJ definition of the grid's CRS.
+
+        ny, nx: `int`
+            The sizes of the y and x axes.
+
+    :Returns:
+
+        `tuple` or `None`
+            The 1-d ``(y, x)`` coordinates, or `None` if `pyproj` is
+            not available.
 
     """
     try:
@@ -393,6 +472,20 @@ def _apply_projected_grid_mapping(spec, field):
     computed by `earthkit` and are defined by the projection
     coordinates and the grid mapping. Cell bounds are created for the
     projection coordinates, whose points are equally spaced.
+
+    :Parameters:
+
+        spec: `NetCDFDataset`
+            The dataset.
+
+        field: `earthkit.data.Field`
+            A GRIB field that defines the grid.
+
+    :Returns:
+
+        `NetCDFDataset`
+            A new dataset with the projection coordinates and grid
+            mapping, or *spec* itself if the grid is not supported.
 
     """
     definition = _projected_grid_definition(field)
@@ -517,7 +610,23 @@ def _apply_projected_grid_mapping(spec, field):
 
 
 def _apply_healpix_grid_mapping(spec, field):
-    """Add a CF-1.13 ``healpix`` grid mapping, dropping computed lat/lon."""
+    """Add a CF-1.13 ``healpix`` grid mapping, dropping computed lat/lon.
+
+    :Parameters:
+
+        spec: `NetCDFDataset`
+            The dataset.
+
+        field: `earthkit.data.Field`
+            A GRIB field that defines the HEALPix grid.
+
+    :Returns:
+
+        `NetCDFDataset`
+            A new dataset with the grid mapping, or *spec* itself if
+            the grid is not a supported HEALPix grid.
+
+    """
     nside = _field_meta(field, "Nside")
     order = _field_meta(field, "orderingConvention")
     if (
@@ -588,6 +697,20 @@ def _apply_reduced_rotated_gg_grid_mapping(spec, field):
     The 1-d rotated coordinates are not stored in the GRIB messages,
     so none are created, and the computed true latitude and longitude
     are dropped.
+
+    :Parameters:
+
+        spec: `NetCDFDataset`
+            The dataset.
+
+        field: `earthkit.data.Field`
+            A GRIB field that defines the grid.
+
+    :Returns:
+
+        `NetCDFDataset`
+            A new dataset with the grid mapping, or *spec* itself if
+            the grid can't be described.
 
     """
     try:

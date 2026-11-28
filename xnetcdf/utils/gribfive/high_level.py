@@ -295,5 +295,12 @@ class File(Mapping):
         pass
 
     def items(self):
-        """A set-like object providing a view on the dataset's items."""
+        """A set-like object providing a view on the dataset's items.
+
+        :Returns:
+
+            `collections.abc.ItemsView`
+                The ``(name, variable)`` pairs.
+
+        """
         return self.variables.items()
