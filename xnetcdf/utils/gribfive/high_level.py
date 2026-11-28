@@ -46,39 +46,59 @@ class File(Mapping):
         mode: `str`
             The data access mode. Only ``'r'`` (read-only) is allowed.
 
-        profile: `str` or `Profile`, default "auto"
-            The `earthkit.data` profile name or object (e.g.
+        mapping: `dict`, optional
+            Options for the mapping to CF. Valid keys are:
+
+            * ``'calendar'``: `str`, default ``'proleptic_gregorian'``.
+              CF calendar name used when encoding datetime
+              coordinates into numeric ``'<unit> since YYYY-01-01'``
+              values. Non-default calendars use `cftime` for
+              conversion.
+
+            * ``'decreasing_atmos_pressure'``: `bool`, default True.
+              If True, 1-d atmospheric pressure coordinates that are
+              strictly increasing (e.g. ``300 -> 1000`` hPa) are
+              reversed to decreasing order (surface-to-top, ``1000
+              -> 300`` hPa), and all variables sharing that
+              dimension are flipped lazily along the corresponding
+              axis.
+
+            * ``'squeeze'``: `bool` or `None`, default True. If True
+              then drop size 1, non-horizontal dimensions (such as
+              ``forecast_reference_time``, ``step``, ``level`` or
+              ``member``) from the data variables' data arrays, and
+              keep their coordinates as scalars. If False then keep
+              them in the data arrays. If `None`, resolves to False
+              for the ``'earthkit'`` profile and True otherwise.
+
+            Setting to `None` (the default) is equivalent to
+            providing an empty dictionary.
+
+        from_source_options: `dict`, optional
+            Options for `earthkit.data.from_source`. The special key
+            ``'name'`` is its first positional argument, the source
+            type (such as ``'file'`` or ``'stream'``), which bypasses
+            automatic input type detection. All other keys are passed
+            as keyword arguments. Setting to `None` (the default) is
+            equivalent to providing an empty dictionary.
+
+        profile_options: `dict`, `str` or `Profile`, optional
+            Options for the `earthkit.data` profile. The special key
+            ``'name'`` is the profile name or object (e.g.
             ``'auto'``, ``'grib'``, ``'mars'``, or ``'earthkit'``)
             that decides which GRIB keys become dimensions. When
             ``'auto'`` (the default), selects ``'mars'`` if MARS keys
             (``mars.class`` or ``levtype``) can be read from the first
             field, which is almost always the case, even for files not
-            made with MARS, and ``'grib'`` otherwise.
-
-        source_type: `str`, optional
-            Explicit `earthkit.data.from_source` source type (such as
-            ``'file'`` or ``'stream'``) to bypass automatic input type
-            detection.
-
-        calendar: `str`, default "proleptic_gregorian"
-            CF calendar name used when encoding datetime coordinates
-            into numeric ``'<unit> since YYYY-01-01'`` values.
-            Non-default calendars use `cftime` for conversion.
-
-        decreasing_atmos_pressure: `bool`, default True
-            If True, 1-d atmospheric pressure coordinates that are
-            strictly increasing (e.g. ``300 -> 1000`` hPa) are
-            reversed to decreasing order (surface-to-top, ``1000 ->
-            300`` hPa), and all variables sharing that dimension are
-            flipped lazily along the corresponding axis.
-
-        squeeze: `bool` or `None`, default True
-            If True then drop size 1, non-horizontal dimensions (such
-            as ``forecast_reference_time``, ``step``, ``level`` or
-            ``member``) from the data variables' data arrays, and
-            keep their coordinates as scalars. If False then keep
-            them in the data arrays. If `None`, resolves to False for
-            the ``'earthkit'`` profile and True otherwise.
+            made with MARS, and ``'grib'`` otherwise. All other keys
+            are passed as keyword arguments to the profile, such as
+            ``lazy_load=False``, ``allow_holes=True``,
+            ``rename_dims=...``, ``extra_dims=...`` or
+            ``add_earthkit_attrs=True`` (which defaults to False
+            here). ``'squeeze'`` can't be set here, but in
+            *mapping*. A profile name or object may be given instead
+            of a dictionary. Setting to `None` (the default) is
+            equivalent to providing an empty dictionary.
 
         verbose: `int`, optional
             Set the verbosity. If *verbose* is ``0`` there is no
@@ -87,34 +107,16 @@ class File(Mapping):
             and higher (or the value ``-1``) produce the same
             maximally verbose output.
 
-        source_kwargs: `dict`, optional
-            Keyword arguments that are passed to
-            `earthkit.data.from_source`. Setting to `None` (the
-            default) is equivalent to providing an empty dictionary.
-
-        profile_kwargs: `dict`, optional
-            Keyword arguments for the `earthkit.data` profile, such
-            as ``lazy_load=False``, ``allow_holes=True``,
-            ``rename_dims=...``, ``extra_dims=...`` or
-            ``add_earthkit_attrs=True`` (which defaults to False
-            here). Do not pass ``'squeeze'`` here; use the dedicated
-            *squeeze* parameter instead. Setting to `None` (the
-            default) is equivalent to providing an empty dictionary.
-
     """
 
     def __init__(
         self,
         filename,
         mode="r",
-        profile="auto",
-        source_type=None,
-        calendar="proleptic_gregorian",
-        decreasing_atmos_pressure=True,
-        squeeze=True,
+        mapping=None,
+        from_source_options=None,
+        profile_options=None,
         verbose=0,
-        source_kwargs=None,
-        profile_kwargs=None,
     ):
         if mode != "r":
             raise ValueError(
@@ -130,13 +132,9 @@ class File(Mapping):
                 self.filename = "<file-like>"
 
         options = {
-            "profile": profile,
-            "source_type": source_type,
-            "calendar": calendar,
-            "decreasing_atmos_pressure": decreasing_atmos_pressure,
-            "squeeze": squeeze,
-            "source_kwargs": source_kwargs,
-            "profile_kwargs": profile_kwargs,
+            "mapping": mapping,
+            "from_source_options": from_source_options,
+            "profile_options": profile_options,
         }
         self.options = options
 

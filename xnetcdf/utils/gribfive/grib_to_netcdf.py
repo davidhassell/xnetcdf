@@ -53,7 +53,7 @@ If replacing ``xr_engine``: keep earthkit for reading fields
 dimension discovery (variables, a fixed set of dimension keys, a
 complete grid). Everything downstream of `LazyTensorArray` and the
 CF metadata step should be unaffected, but the options in
-``earthkit_options['profile']`` would go. The benefit is no dependence
+``earthkit_options['profile_options']`` would go. The benefit is no dependence
 on ``xr_engine`` internals; the cost is owning GRIB's edge cases that
 earthkit and cfgrib already handle.
 
@@ -1194,9 +1194,10 @@ def _get_dataset_builder_cls():
                     "The profile in use does not expose all the "
                     "distinguishing keys (e.g. the level for layer or "
                     "non-MARS level types). Try "
-                    "earthkit_options={'profile': 'grib'}, or add the "
-                    "distinguishing keys with "
-                    "earthkit_options={'profile': {'extra_dims': [...]}}."
+                    "earthkit_options={'profile_options': {'name': "
+                    "'grib'}}, or add the distinguishing keys with "
+                    "earthkit_options={'profile_options': "
+                    "{'extra_dims': [...]}}."
                 )
 
             fill_value = _default_fill_value(self.dtype)
@@ -2106,15 +2107,96 @@ def _name_coordinates_after_standard_names(spec):
     return spec
 
 
+_MAPPING_KEYS = ("calendar", "decreasing_atmos_pressure", "squeeze")
+
+
+def _options_section(options, name):
+    """Return a copy of an options dictionary.
+
+    :Parameters:
+
+        options: `dict` or `None`
+            The options. `None` is treated as an empty dictionary.
+
+        name: `str`
+            The name of the options parameter, for error messages.
+
+    :Returns:
+
+        `dict`
+            A copy of *options*.
+
+    """
+    if options is None:
+        return {}
+
+    if not isinstance(options, dict):
+        raise TypeError(f"{name} must be a dictionary. Got {options!r}")
+
+    return dict(options)
+
+
+def _parse_options(mapping, from_source_options, profile_options):
+    """Validate and split the options of `grib_to_netcdf_dataset`.
+
+    The inputs are never modified.
+
+    :Parameters:
+
+        mapping: `dict` or `None`
+            The mapping options.
+
+        from_source_options: `dict` or `None`
+            The `earthkit.data.from_source` options.
+
+        profile_options: `dict`, `str`, Profile or `None`
+            The `earthkit.data` profile options.
+
+    :Returns:
+
+        `tuple`
+            The mapping options (with defaults), the source type,
+            the keywords for the source, the profile, and the
+            keywords for the profile.
+
+    """
+    mapping = _options_section(mapping, "mapping")
+    unknown = sorted(set(mapping).difference(_MAPPING_KEYS), key=str)
+    if unknown:
+        raise ValueError(
+            f"Invalid mapping key(s) {unknown}. Valid keys are "
+            f"{_MAPPING_KEYS}"
+        )
+
+    mapping = {
+        "calendar": CF_CALENDAR,
+        "decreasing_atmos_pressure": True,
+        "squeeze": True,
+        **mapping,
+    }
+
+    source = _options_section(from_source_options, "from_source_options")
+    source_type = source.pop("name", None)
+
+    # A profile name or object may be given instead of a dictionary
+    if profile_options is not None and not isinstance(profile_options, dict):
+        profile_options = {"name": profile_options}
+
+    profile = _options_section(profile_options, "profile_options")
+    profile_name = profile.pop("name", "auto")
+    if "squeeze" in profile:
+        raise ValueError(
+            "Set 'squeeze' in the mapping options, not in profile_options"
+        )
+
+    return mapping, source_type, source, profile_name, profile
+
+
 def grib_to_netcdf_dataset(
     ds,
-    profile="auto",
-    calendar=CF_CALENDAR,
-    decreasing_atmos_pressure=True,
-    squeeze=True,
-    source_type=None,
-    source_kwargs=None,
-    profile_kwargs=None,
+    mapping=None,
+    from_source_options=None,
+    profile_options=None,
 ):
     """Convert GRIB data into a CF compliant `NetCDFDataset`.
 
@@ -2132,58 +2214,64 @@ def grib_to_netcdf_dataset(
             existing `earthkit.data.FieldList`/``Source``, or a
             sequence of ``Field`` objects.
 
-        profile: `str` or Profile, default "auto"
-             The `earthkit.data` profile name or object (e.g.
-             ``'auto'``, ``'grib'``, ``'mars'``, or ``'earthkit'``)
-             that decides which GRIB keys become dimensions. When
-             ``'auto'`` (the default), selects ``'mars'`` if MARS keys
-             (``mars.class`` or ``levtype``) can be read from the
-             first field, which is almost always the case, even for
-             files not made with MARS, and ``'grib'`` otherwise.
+        mapping: `dict`, optional
+            Options for the mapping to CF. Valid keys are:
 
-        calendar: `str`, default "proleptic_gregorian"
-            CF calendar name used when encoding datetime coordinates
-            into numeric ``"<unit> since YYYY-01-01"``
-            values. Non-default calendars use ``cftime`` for
-            conversion.
+            * ``'calendar'``: `str`, default ``'proleptic_gregorian'``.
+              CF calendar name used when encoding datetime
+              coordinates into numeric ``"<unit> since YYYY-01-01"``
+              values. Non-default calendars use ``cftime`` for
+              conversion.
 
-        decreasing_atmos_pressure: `bool`, default True
-            If True, 1-d atmospheric pressure coordinates that are
-            strictly increasing (e.g. ``300 -> 1000`` hPa) are
-            reversed to decreasing order (surface-to-top, ``1000 ->
-            300`` hPa), and all variables sharing that dimension are
-            flipped lazily along the corresponding axis.
+            * ``'decreasing_atmos_pressure'``: `bool`, default True.
+              If True, 1-d atmospheric pressure coordinates that are
+              strictly increasing (e.g. ``300 -> 1000`` hPa) are
+              reversed to decreasing order (surface-to-top, ``1000
+              -> 300`` hPa), and all variables sharing that
+              dimension are flipped lazily along the corresponding
+              axis.
 
-        squeeze: `bool` or `None`, default True
-            Whether to drop size 1, non-horizontal dimensions (such as
-            ``forecast_reference_time``, ``step``, ``level``, or
-            ``member``) and demote their coordinates to scalar
-            entries in ``aux_vars``. Horizontal grid dimensions (e.g.
-            ``latitude``, ``longitude``, ``x``, ``y``, ``values``) are
-            never squeezed, even when of size 1. If `None`, resolves
-            to False for the ``"earthkit"`` profile and True
-            otherwise (e.g. for ``"grib"`` and ``"mars"``). Singleton
-            ``level_type`` / ``levtype`` dimensions are always
-            squeezed and folded onto the vertical coordinate as a
-            ``level_type`` attribute.
+            * ``'squeeze'``: `bool` or `None`, default True. Whether
+              to drop size 1, non-horizontal dimensions (such as
+              ``forecast_reference_time``, ``step``, ``level``, or
+              ``member``) and demote their coordinates to scalar
+              entries in ``aux_vars``. Horizontal grid dimensions
+              (e.g. ``latitude``, ``longitude``, ``x``, ``y``,
+              ``values``) are never squeezed, even when of size 1. If
+              `None`, resolves to False for the ``"earthkit"``
+              profile and True otherwise (e.g. for ``"grib"`` and
+              ``"mars"``). Singleton ``level_type`` / ``levtype``
+              dimensions are always squeezed and folded onto the
+              vertical coordinate as a ``level_type`` attribute.
 
-        source_type: `str`, optional
-            Explicit `earthkit.data.from_source` source type (such as
-            ``'file'`` or ``'stream'``) to bypass automatic input type
-            detection.
+            Setting to `None` (the default) is equivalent to
+            providing an empty dictionary.
 
-        source_kwargs: `dict`, optional
-            Additional keyword arguments forwarded to
-            `earthkit.data.from_source`.
+        from_source_options: `dict`, optional
+            Options for `earthkit.data.from_source`. The special key
+            ``'name'`` is its first positional argument, the source
+            type (such as ``'file'`` or ``'stream'``), which bypasses
+            automatic input type detection. All other keys are passed
+            as keyword arguments. Setting to `None` (the default) is
+            equivalent to providing an empty dictionary.
 
-        profile_kwargs: `dict`, optional
-            Additional keyword arguments for the `earthkit.data`
+        profile_options: `dict`, `str` or Profile, optional
+            Options for the `earthkit.data` profile. The special key
+            ``'name'`` is the profile name or object (e.g.
+            ``'auto'``, ``'grib'``, ``'mars'``, or ``'earthkit'``)
+            that decides which GRIB keys become dimensions. When
+            ``'auto'`` (the default), selects ``'mars'`` if MARS keys
+            (``mars.class`` or ``levtype``) can be read from the
+            first field, which is almost always the case, even for
+            files not made with MARS, and ``'grib'`` otherwise. All
+            other keys are passed as keyword arguments to the
             profile (for example ``lazy_load=False``,
             ``extra_dims=...``, ``allow_holes=True``,
             ``rename_dims=...``, or ``add_earthkit_attrs=True``,
-            which defaults to False here). Do not pass ``'squeeze'``
-            here; use the dedicated *squeeze* parameter instead. The
-            dictionary is not modified.
+            which defaults to False here). ``'squeeze'`` can't be
+            set here, but in *mapping*. A profile name or object may
+            be given instead of a dictionary. Setting to `None` (the
+            default) is equivalent to providing an empty dictionary.
 
     :Returns:
 
@@ -2244,20 +2332,30 @@ def grib_to_netcdf_dataset(
 
     :Examples:
 
-    >>> with grib_to_netcdf_dataset("tuv_pl.grib", squeeze=True) as spec:
+    >>> with grib_to_netcdf_dataset(
+    ...     "tuv_pl.grib", mapping={"squeeze": True}
+    ... ) as spec:
     ...     spec.dimensions
     ...     t_dims, t_lazy, t_attrs = spec.data_vars["t"]
     ...     first_slice = t_lazy[0, 0]
 
     """
+    (
+        mapping,
+        source_type,
+        source_kwargs,
+        profile,
+        profile_kwargs,
+    ) = _parse_options(mapping, from_source_options, profile_options)
+    calendar = mapping["calendar"]
+    decreasing_atmos_pressure = mapping["decreasing_atmos_pressure"]
+
     ds = _as_fieldlist(
         ds, source_type=source_type, source_kwargs=source_kwargs
     )
 
-    # Copy so that the caller's dictionary is not modified
-    profile_kwargs = dict(profile_kwargs or {})
     profile_kwargs.setdefault("add_earthkit_attrs", False)
-    profile_kwargs["squeeze"] = squeeze
+    profile_kwargs["squeeze"] = mapping["squeeze"]
 
     lock = _get_source_lock(ds)
     with lock:
@@ -2290,7 +2388,8 @@ def grib_to_netcdf_dataset(
             raise ValueError(
                 f"{error}\n\nThe file mixes level types (e.g. surface "
                 f"and soil layers), which profile={profile!r} can't "
-                "combine. Try earthkit_options={'profile': 'auto'}, or read the level types "
+                "combine. Try earthkit_options={'profile_options': "
+                "{'name': 'auto'}}, or read the level types "
                 "separately."
             ) from error
 

@@ -2007,19 +2007,21 @@ class Dataset(Group):
 
         earthkit_options: `dict` or `None`, optional
             Options that are used when opening a dataset with the
-            ``'earthkit'`` backend. Setting to `None` (the default) is
-            equivalent to providing an empty dictionary. The options
-            are in separate sections, so that the keywords of the
-            different libraries can not clash. Any unknown key raises
-            an exception. The provided dictionaries are not modified.
+            ``'earthkit'`` backend, and are passed unchanged as
+            keyword arguments to `gribfive.File`. Setting to `None`
+            (the default) is equivalent to providing an empty
+            dictionary. The options are in separate sections, so that
+            the keywords of the different libraries can not clash.
+            Any unknown key raises an exception. The provided
+            dictionaries are not modified.
 
-            * ``'from_source'``: Keyword arguments that are passed to
-              `earthkit.data.from_source`. The special key ``'name'``
-              is the source type (such as ``'file'`` or
+            * ``'from_source_options'``: Keyword arguments that are
+              passed to `earthkit.data.from_source`. The special key
+              ``'name'`` is the source type (such as ``'file'`` or
               ``'stream'``) that bypasses automatic detection.
 
-            * ``'profile'``: Keyword arguments that are passed to the
-              `earthkit.data.xr_engine` profile, such as
+            * ``'profile_options'``: Keyword arguments that are
+              passed to the `earthkit.data.xr_engine` profile, such as
               ``lazy_load`` or ``extra_dims``. The special key
               ``'name'`` is the profile (``'auto'``, ``'mars'``,
               ``'grib'``, etc.), and defaults to ``'auto'``. A profile
@@ -2035,10 +2037,10 @@ class Dataset(Group):
               (default `True`) drops size 1, non-horizontal
               dimensions from the data variables.
 
-            For example: ``{'from_source': {'name': 'stream'},
-            'profile': {'name': 'mars', 'extra_dims': ['step']},
-            'mapping': {'calendar': '365_day',
-            'decreasing_atmos_pressure': False}}``
+            For example: ``{'from_source_options': {'name':
+            'stream'}, 'profile_options': {'name': 'mars',
+            'extra_dims': ['step']}, 'mapping': {'calendar':
+            '365_day', 'decreasing_atmos_pressure': False}}``
 
         netCDF4_options: `dict` or `None`, optional
             Keyword arguments that are passed to `netCDF4.Dataset`

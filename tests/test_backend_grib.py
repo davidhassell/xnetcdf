@@ -72,7 +72,8 @@ def test_lazy_tensor_array_t_matches_individual_fields(
     assert len(t_fields) == 6
 
     with grib_to_netcdf_dataset(
-        ds, decreasing_atmos_pressure=decreasing_atmos_pressure
+        ds,
+        mapping={"decreasing_atmos_pressure": decreasing_atmos_pressure},
     ) as spec:
         t_dims, t_lazy, _ = spec.data_vars["t"]
         assert isinstance(t_lazy, LazyTensorArray)
@@ -273,7 +274,9 @@ def test_lazy_tensor_array_indexing_edge_cases(data_dir):
 def test_lazy_tensor_array_indexing_flipped_axis(data_dir):
     dataset = data_dir / "tuv_pl.grib"
     ds = ekd.from_source("file", str(dataset)).to_fieldlist()
-    with grib_to_netcdf_dataset(ds, decreasing_atmos_pressure=True) as s2:
+    with grib_to_netcdf_dataset(
+        ds, mapping={"decreasing_atmos_pressure": True}
+    ) as s2:
         for name, (dims, a2, _) in s2.data_vars.items():
             if not isinstance(a2, LazyTensorArray) or not a2.flip_axes:
                 continue
@@ -302,7 +305,7 @@ def test_lazy_tensor_array_chunks_are_message_aligned(data_dir):
     ds = ekd.from_source("file", str(dataset)).to_fieldlist()
     for dap in (True, False):
         with grib_to_netcdf_dataset(
-            ds, decreasing_atmos_pressure=dap
+            ds, mapping={"decreasing_atmos_pressure": dap}
         ) as spec:
             for dims, a, _ in spec.data_vars.values():
                 if not isinstance(a, LazyTensorArray):
@@ -332,7 +335,7 @@ def test_reduced_gaussian_grid_1d_horizontal(data_dir, squeeze):
     expected = ds[0].to_numpy().reshape(-1)
     npts = expected.size
 
-    with grib_to_netcdf_dataset(ds, squeeze=squeeze) as spec:
+    with grib_to_netcdf_dataset(ds, mapping={"squeeze": squeeze}) as spec:
         dims, lazy, _ = spec.data_vars["lsm"]
         assert isinstance(lazy, LazyTensorArray)
         assert dims[-1] == "values"
@@ -746,7 +749,9 @@ def test_grib_dropped_fields_raise(data_dir, tmp_path):
     with pytest.raises(ValueError, match="silently dropped"):
         grib_to_netcdf_dataset(str(path))
 
-    with grib_to_netcdf_dataset(str(path), profile="grib") as spec:
+    with grib_to_netcdf_dataset(
+        str(path), profile_options={"name": "grib"}
+    ) as spec:
         assert spec.data_vars["t"][0] == ("depth", "y", "x")
 
 
@@ -779,7 +784,9 @@ def test_grib1_soil_depth_units_are_cm(data_dir, tmp_path):
             for top, bottom in ((0, 7), (7, 28))
         ],
     )
-    with grib_to_netcdf_dataset(str(path), profile="grib") as spec:
+    with grib_to_netcdf_dataset(
+        str(path), profile_options={"name": "grib"}
+    ) as spec:
         assert spec.coord_vars["depth"][2]["units"] == "cm"
         bounds = spec.aux_vars[spec.coord_vars["depth"][2]["bounds"]][1]
         np.testing.assert_array_equal(bounds, [[0, 7], [7, 28]])
@@ -941,7 +948,9 @@ def test_grib_single_soil_layer_gets_scalar_depth_with_bounds(
         [_layer("First", 7, 2) + _layer("Second", 28, 2)],
     )
     for path, units, expected in ((grib1, "cm", [7, 28]), (grib2, "m", [0.07, 0.28])):
-        with grib_to_netcdf_dataset(str(path), profile=profile) as spec:
+        with grib_to_netcdf_dataset(
+            str(path), profile_options={"name": profile}
+        ) as spec:
             dims, value, attrs = spec.aux_vars["depth"]
             assert dims == ()
             assert attrs["units"] == units
@@ -995,7 +1004,9 @@ def test_grib2_gfs_soil_layers_real_file(data_dir, profile):
     import earthkit.data as ekd
 
     path = str(data_dir / "gfs_soil_layers.grib2")
-    with grib_to_netcdf_dataset(path, profile=profile) as spec:
+    with grib_to_netcdf_dataset(
+        path, profile_options={"name": profile}
+    ) as spec:
         dims, data, _ = spec.data_vars["st"]
         assert dims == ("depth", "latitude", "longitude")
         _, depth, attrs = spec.coord_vars["depth"]
@@ -1020,13 +1031,15 @@ def test_grib_mixed_level_types_error_is_explained(data_dir):
     """The ``grib`` profile can't mix surface and soil-layer variables."""
     path = str(data_dir / "soil_layers.grib1")
     with pytest.raises(ValueError, match="mixes level types"):
-        grib_to_netcdf_dataset(path, profile="grib")
+        grib_to_netcdf_dataset(path, profile_options="grib")
 
 
 def test_grib_profile_has_no_scalar_level_for_named_surface(data_dir):
     """The earth's surface is not a CF vertical coordinate."""
     path = str(data_dir / "lsm.N128.grib")
-    with grib_to_netcdf_dataset(path, profile="grib") as spec:
+    with grib_to_netcdf_dataset(
+        path, profile_options={"name": "grib"}
+    ) as spec:
         assert "level" not in spec.aux_vars
         assert "level" not in spec.coord_vars
         for _, _, attrs in spec.data_vars.values():
@@ -1034,37 +1047,50 @@ def test_grib_profile_has_no_scalar_level_for_named_surface(data_dir):
 
 
 def test_earthkit_options_sections(data_dir):
-    """The sectioned ``earthkit_options`` are parsed strictly."""
-    from xnetcdf.utils.utils_earthkit import earthkit_parse_options
+    """The sectioned options are validated strictly and not modified."""
+    from xnetcdf.utils.gribfive.grib_to_netcdf import _parse_options
 
-    options = {
-        "from_source": {"name": "file", "x": 1},
-        "profile": {"name": "grib", "extra_dims": ["step"]},
-        "mapping": {"calendar": "365_day", "squeeze": False},
-    }
-    assert earthkit_parse_options(options) == {
-        "source_type": "file",
-        "source_kwargs": {"x": 1},
-        "profile": "grib",
-        "profile_kwargs": {"extra_dims": ["step"]},
-        "calendar": "365_day",
-        "squeeze": False,
-    }
+    mapping = {"calendar": "365_day", "squeeze": False}
+    source = {"name": "file", "x": 1}
+    profile = {"name": "grib", "extra_dims": ["step"]}
+    assert _parse_options(mapping, source, profile) == (
+        {
+            "calendar": "365_day",
+            "decreasing_atmos_pressure": True,
+            "squeeze": False,
+        },
+        "file",
+        {"x": 1},
+        "grib",
+        {"extra_dims": ["step"]},
+    )
     # The input is not modified
-    assert options["from_source"] == {"name": "file", "x": 1}
-    assert options["profile"]["name"] == "grib"
+    assert source == {"name": "file", "x": 1}
+    assert profile["name"] == "grib"
 
-    assert earthkit_parse_options({"profile": "mars"})["profile"] == "mars"
+    assert _parse_options(None, None, "mars")[3] == "mars"
+    assert _parse_options(None, None, None)[3] == "auto"
 
     for bad in (
-        {"calendar": "365_day"},
         {"mapping": {"calender": "365_day"}},
-        {"profile": {"squeeze": False}},
-        {"mode": "w"},
+        {"profile_options": {"squeeze": False}},
         {"mapping": "365_day"},
     ):
         with pytest.raises((ValueError, TypeError)):
-            earthkit_parse_options(bad)
+            _parse_options(
+                bad.get("mapping"),
+                bad.get("from_source_options"),
+                bad.get("profile_options"),
+            )
+
+    from xnetcdf.utils.gribfive import File
+
+    path = str(data_dir / "tuv_pl.grib")
+    with pytest.raises(ValueError):
+        File(path, mode="w")
+
+    with pytest.raises(TypeError):
+        File(path, calendar="365_day")
 
     import xnetcdf
 
@@ -1073,7 +1099,7 @@ def test_earthkit_options_sections(data_dir):
         path,
         backend="earthkit",
         earthkit_options={
-            "profile": {"name": "grib"},
+            "profile_options": {"name": "grib"},
             "mapping": {"decreasing_atmos_pressure": False},
         },
     )

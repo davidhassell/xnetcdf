@@ -33,17 +33,17 @@ Options
 
 Options for reading GRIB are provided with the ``earthkit_options``
 parameter of `xnetcdf.Dataset`, in separate sections for
-`earthkit.data.from_source` (``'from_source'``), for the
+`earthkit.data.from_source` (``'from_source_options'``), for the
 `earthkit.data` xarray engine profile that decides which GRIB keys
-define the dimensions (``'profile'``), and for the mapping to CF
-(``'mapping'``). For example:
+define the dimensions (``'profile_options'``), and for the mapping to
+CF (``'mapping'``). For example:
 
 .. code-block:: python
 
    >>> nc = xnetcdf.Dataset(
    ...     "era5.grib",
    ...     earthkit_options={
-   ...         "profile": {"name": "mars", "extra_dims": ["step"]},
+   ...         "profile_options": {"name": "mars", "extra_dims": ["step"]},
    ...         "mapping": {"calendar": "365_day"},
    ...     },
    ... )
@@ -51,16 +51,19 @@ define the dimensions (``'profile'``), and for the mapping to CF
 See `xnetcdf.Dataset` for all of the options.
 
 Using ``gribfive`` directly
--------------------------
+---------------------------
 
 The conversion of GRIB to a netCDF-4 like view is provided by the
 ``xnetcdf.gribfive`` package (which calls `earthkit.data`), whose
 `xnetcdf.gribfive.File` has the same read-only API as `pyfive.File` and
-`umfive.File`. It can be used on its own, without `xnetcdf.Dataset`:
+`umfive.File`. It can be used on its own, without `xnetcdf.Dataset`,
+and takes the ``earthkit_options`` sections as keyword arguments:
 
 .. code-block:: python
 
-   >>> f = xnetcdf.gribfive.File("era5.grib")
+   >>> f = xnetcdf.gribfive.File(
+   ...     "era5.grib", mapping={"calendar": "365_day"}
+   ... )
    >>> f["t"].shape
 
 Limitations
