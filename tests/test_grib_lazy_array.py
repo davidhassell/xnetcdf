@@ -207,10 +207,28 @@ def test_lazy_tensor_array_pickles(data_dir):
         np.testing.assert_allclose(copy[0], full[0])
 
 
+@pytest.fixture(scope="module")
+def process_pool():
+    """One process pool for all computes, since dask would otherwise
+    start a new one for each compute call (about a second each).
+    """
+    import multiprocessing
+    from concurrent.futures import ProcessPoolExecutor
+
+    with ProcessPoolExecutor(
+        2, mp_context=multiprocessing.get_context("spawn")
+    ) as pool:
+        yield pool
+
+
 @pytest.mark.parametrize("scheduler", ["threads", "synchronous", "processes"])
-def test_lazy_tensor_array_as_dask_array(data_dir, scheduler):
+def test_lazy_tensor_array_as_dask_array(data_dir, scheduler, request):
     """A dask array made from a LazyTensorArray computes correctly."""
     da = pytest.importorskip("dask.array")
+
+    kwargs = {"scheduler": scheduler}
+    if scheduler == "processes":
+        kwargs["pool"] = request.getfixturevalue("process_pool")
 
     ds = ekd.from_source("file", str(data_dir / "example.grib"))
     with grib_to_netcdf_dataset(ds.to_fieldlist()) as spec:
@@ -223,12 +241,12 @@ def test_lazy_tensor_array_as_dask_array(data_dir, scheduler):
                 arr.shape,
             ):
                 d = da.from_array(arr, chunks=chunks)
-                result = d.compute(scheduler=scheduler)
+                result = d.compute(**kwargs)
                 np.testing.assert_array_equal(result, full)
 
             d = da.from_array(arr, chunks=(1,) * arr.ndim)
             np.testing.assert_array_equal(
-                d[::-1].compute(scheduler=scheduler), full[::-1]
+                d[::-1].compute(**kwargs), full[::-1]
             )
 
 
