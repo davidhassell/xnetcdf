@@ -227,6 +227,40 @@ def _get_source_lock(ds):
     return lock
 
 
+def _memory_fieldlist(data, source_kwargs):
+    """Return a `FieldList` of GRIB messages held in memory.
+
+    A stream can only be read once, in order, so its `FieldList` has
+    no length and no random access. The lazy arrays need random
+    access, so the data are read into memory instead.
+
+    :Parameters:
+
+        data: `bytes`
+            The GRIB messages.
+
+        source_kwargs: `dict`
+            Keyword arguments for `earthkit.data.from_source`.
+
+    :Returns:
+
+        `earthkit.data.FieldList`
+            The fields.
+
+    :Raises:
+
+        `ValueError`
+            If *data* contains no GRIB messages.
+
+    """
+    import earthkit.data as ekd
+
+    if b"GRIB" not in data:
+        raise ValueError("No GRIB messages found in the input")
+
+    return ekd.from_source("memory", data, **source_kwargs).to_fieldlist()
+
+
 def _as_fieldlist(ds, source_type, source_kwargs):
     """Return a `FieldList`.
 
@@ -304,24 +338,22 @@ def _as_fieldlist(ds, source_type, source_kwargs):
                     f"fsspec is required to open '{scheme}://' URIs"
                 ) from exc
 
-            return ekd.from_source(
-                "stream", fsspec.open(raw, "rb").open(), **kw
-            ).to_fieldlist()
+            with fsspec.open(raw, "rb") as f:
+                return _memory_fieldlist(f.read(), kw)
 
         # Raw in-memory bytes
         if isinstance(ds, (bytes, bytearray, memoryview)):
-            return ekd.from_source(
-                "stream", io.BytesIO(ds), **kw
-            ).to_fieldlist()
+            return _memory_fieldlist(bytes(ds), kw)
 
         # Already-open binary file-like object (fsspec file, open(...,
         # "rb"), BytesIO, etc.)
         if hasattr(ds, "read"):
-            return ekd.from_source("stream", ds, **kw).to_fieldlist()
+            return _memory_fieldlist(ds.read(), kw)
 
         # Unopened fsspec.OpenFile
         if hasattr(ds, "open") and hasattr(ds, "fs"):
-            return ekd.from_source("stream", ds.open(), **kw).to_fieldlist()
+            with ds.open() as f:
+                return _memory_fieldlist(f.read(), kw)
 
     # Sequence of individual Field objects (e.g. [ds[0], ds[2]])
     field_cls = getattr(ekd, "Field", None)
