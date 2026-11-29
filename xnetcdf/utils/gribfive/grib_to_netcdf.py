@@ -1466,6 +1466,17 @@ def _get_dataset_builder_cls():
 
                 attrs.update(vb.fixed_local_attrs)
                 _fix_land_fraction_attrs(attrs)
+                if attrs.get("units") == "dimensionless":
+                    attrs["units"] = "1"
+
+                # ecCodes calls ECMWF soil temperature level 1 (139)
+                # "surface_temperature", but it is for a layer
+                if (
+                    attrs.get("paramId") == 139
+                    and attrs.get("standard_name") == "surface_temperature"
+                ):
+                    del attrs["standard_name"]
+
                 data = vb.data_maker(vb.tensor, vb.var_dims, vb.name)
                 fill_value = _default_fill_value(data.dtype)
                 if fill_value is not None:
