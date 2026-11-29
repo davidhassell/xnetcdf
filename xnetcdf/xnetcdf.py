@@ -2037,7 +2037,7 @@ class Dataset(Group):
               (default `True`) drops size 1, non-horizontal dimensions
               from the data variables.  ``'unstructured_grid_file'``
               (default `None`) is the ICON horizontal grid file that
-              defines the CF mesh toplogy of data on an unstructured
+              defines the UGRID mesh topology of data on an unstructured
               ICON grid. Without it only the cell centres are created,
               with a warning.
 

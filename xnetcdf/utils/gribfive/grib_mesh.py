@@ -1,4 +1,4 @@
-"""CF mesh topology for GRIB data on unstructured (ICON) grids.
+"""UGRID mesh topology for GRIB data on unstructured (ICON) grids.
 
 The GRIB messages only give the cell centres of an ICON grid (via
 `earthkit`), not the cell vertices that CF needs to define the
@@ -10,11 +10,10 @@ cells. Those are in the ICON horizontal grid file that the GRIB's
 from __future__ import annotations
 
 import os
-import warnings
 
 import numpy as np
 
-from .grib_utils import _field_meta, _unique_name
+from .grib_utils import _field_meta, _unique_name, _warn_user
 from .netcdf_dataset import NetCDFDataset
 
 
@@ -74,11 +73,10 @@ def _read_icon_grid_file(path, ncells, uuid):
                     f"(uuidOfHGrid={uuid})"
                 )
         else:
-            warnings.warn(
+            _warn_user(
                 f"Can't check that the ICON grid file {path!r} is the "
                 "grid of the GRIB data, because the uuidOfHGrid is "
-                "missing from one of them",
-                stacklevel=3,
+                "missing from one of them"
             )
 
         missing = [
@@ -118,20 +116,19 @@ def _read_icon_grid_file(path, ncells, uuid):
 
 def _warn_no_grid_file(uuid):
     """Warn that the mesh topology can't be made."""
-    warnings.warn(
+    _warn_user(
         "The GRIB data are on an unstructured ICON grid, for which only "
         "the cell centre latitudes and longitudes are available. The "
-        "cell bounds and connectivity (a CF mesh topology) are "
+        "cell bounds and connectivity (a UGRID mesh topology) are "
         "not, so operations that need them, such as regridding or "
         "conservative area weighting, are not possible. To create "
         "them, set the 'unstructured_grid_file' mapping option to the "
-        f"ICON horizontal grid file (uuidOfHGrid={uuid}).",
-        stacklevel=4,
+        f"ICON horizontal grid file (uuidOfHGrid={uuid})."
     )
 
 
 def _apply_icon_mesh(spec, field, grid_file):
-    """Add a CF mesh topology for data on an ICON grid.
+    """Add a UGRID mesh topology for data on an ICON grid.
 
     The data are taken to be at the cell centres (faces) of the
     triangular mesh. A ``mesh`` topology variable is created, with the

@@ -2,9 +2,41 @@
 
 from __future__ import annotations
 
+import os
+import sys
+import warnings
+
 import numpy as np
 
+_PACKAGE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
 
+
+def _warn_user(message):
+    """Issue a `UserWarning` attributed to the caller's own code.
+
+    The warning is attributed to the first stack frame outside the
+    `xnetcdf` package, so that the displayed source line is the user's
+    call, not an internal one.
+
+    :Parameters:
+
+        message: `str`
+            The warning message.
+
+    :Returns:
+
+        `None`
+
+    """
+    level = 1
+    frame = sys._getframe(1)
+    while frame is not None and os.path.abspath(
+        frame.f_code.co_filename
+    ).startswith(_PACKAGE_DIR + os.sep):
+        level += 1
+        frame = frame.f_back
+
+    warnings.warn(message, UserWarning, stacklevel=level + 1)
 
 
 def _is_time_units(units):

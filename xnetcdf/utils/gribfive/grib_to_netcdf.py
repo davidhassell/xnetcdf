@@ -2286,7 +2286,7 @@ def grib_to_netcdf_dataset(
               grid, the ICON horizontal grid file (netCDF) that has
               the same ``uuidOfHGrid`` as the GRIB. The GRIB only
               gives the cell centres, so the file is needed to create
-              the CF mesh topology (node coordinates and face to node
+              the UGRID mesh topology (node coordinates and face to node
               connectivity), which defines the cells. If it is not
               given then a warning is issued, and only the cell centre
               latitudes and longitudes are created. It is ignored for
@@ -2373,7 +2373,7 @@ def grib_to_netcdf_dataset(
       in place of the computed latitude and longitude
       coordinates. Reduced Gaussian grids have a single horizontal
       ``values`` dimension, with latitude and longitude as auxiliary
-      coordinates. Data on unstructured ICON grids also get a CF mesh
+      coordinates. Data on unstructured ICON grids also get a UGRID mesh
       topology, if the ICON grid file is provided (see *mapping*).
 
     * Sets a ``_FillValue``, and returns missing points as that value
