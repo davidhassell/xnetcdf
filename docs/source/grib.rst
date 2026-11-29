@@ -104,6 +104,13 @@ Limitations
 * GRIB1 is supported on a best-effort basis, since it has less
   metadata to build CF from.
 
+* A soil layer whose message has no lower bound (``bottomLevel``
+  missing) gets no depth coordinate or bounds, and its variable has
+  no depth in its ``coordinates`` attribute. This happens in GRIB1
+  ECMWF data for the deepest layer (e.g. 100-289 cm), whose bound
+  does not fit in GRIB1. It is deliberate: a CF coordinate variable
+  can not contain missing values.
+
 * Of the unstructured grids, only ICON is supported, and only for data
   at the cell centres (not the edges or vertices of the mesh). Only the
   face to node connectivity is created.

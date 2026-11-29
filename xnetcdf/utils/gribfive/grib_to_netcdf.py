@@ -2351,6 +2351,9 @@ def grib_to_netcdf_dataset(
       layers (``topLevel``/``bottomLevel``, or the GRIB2 bounding
       surfaces). The value of a layer coordinate is the midpoint of
       its bounds. A single level or layer gets a scalar coordinate.
+      A layer with a missing bound (e.g. the deepest GRIB1 ECMWF soil
+      layer) gets no coordinate, since a CF coordinate variable can
+      not contain missing values.
 
     * Makes the vertical coordinates CF compliant: GRIB2 soil layers
       get a ``depth`` coordinate in metres, GRIB1 soil depths are
