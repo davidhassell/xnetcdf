@@ -261,16 +261,33 @@ def test_healpix_grid_mapping(data_dir):
 
 
 def test_reduced_rotated_gg_grid_mapping(data_dir):
-    """Reduced rotated Gaussian: mapping only, no coords or bounds."""
-    spec = grib_to_netcdf_dataset(str(data_dir / "rotated_N32_subarea.grib"))
+    """Reduced rotated Gaussian: a mapping and the true lat/lon."""
+    import eccodes
+
+    path = str(data_dir / "rotated_N32_subarea.grib")
+    spec = grib_to_netcdf_dataset(path)
     attrs = spec.aux_vars["rotated_latitude_longitude"][2]
     assert attrs["grid_north_pole_latitude"] == 22.0
     assert attrs["grid_north_pole_longitude"] == 140.0
-    assert "latitude" not in spec.aux_vars
     assert "grid_latitude" not in spec.coord_vars
     assert not any(n.endswith("bnds") for n in spec.aux_vars)
+
+    # With no rotated coordinates, the true lat/lon locate the data
+    lat, lon = spec.aux_vars["latitude"], spec.aux_vars["longitude"]
+    assert lat[0] == lon[0] == ("values",)
+    with open(path, "rb") as f:
+        h = eccodes.codes_grib_new_from_file(f)
+        want_lat = eccodes.codes_get_array(h, "latitudes")
+        want_lon = eccodes.codes_get_array(h, "longitudes")
+        eccodes.codes_release(h)
+
+    np.testing.assert_allclose(lat[1], want_lat, atol=1e-6)
+    dlon = (lon[1] - want_lon + 180) % 360 - 180
+    np.testing.assert_allclose(dlon, 0, atol=1e-6)
+
     for _, _, a in spec.data_vars.values():
         assert a["grid_mapping"] == "rotated_latitude_longitude"
+        assert {"latitude", "longitude"} <= set(a["coordinates"].split())
 
     spec.close()
 

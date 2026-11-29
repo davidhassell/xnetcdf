@@ -103,14 +103,16 @@ def _rotated_pole_attrs(field):
     }
 
 
-def _replace_true_lat_lon_with_grid_mapping(spec, gm_name, gm_attrs):
-    """Replace computed 1-d latitude/longitude with a grid mapping.
+def _replace_true_lat_lon_with_grid_mapping(
+    spec, gm_name, gm_attrs, keep_lat_lon=False
+):
+    """Add a grid mapping, normally replacing computed 1-d lat/lon.
 
-    The true latitude and longitude auxiliary coordinates are removed
-    (they are computed by `earthkit`, not stored in the GRIB
-    messages), and a scalar grid mapping variable is added and
-    referenced by every data variable that spans a horizontal
-    dimension of the removed coordinates.
+    Unless *keep_lat_lon* is True, the true latitude and longitude
+    auxiliary coordinates are removed (they are computed by
+    `earthkit`, not stored in the GRIB messages), and a scalar grid
+    mapping variable is added and referenced by every data variable
+    that spans a horizontal dimension of the coordinates.
 
     :Parameters:
 
@@ -123,6 +125,11 @@ def _replace_true_lat_lon_with_grid_mapping(spec, gm_name, gm_attrs):
 
         gm_attrs: `dict`
             The attributes of the grid mapping variable.
+
+        keep_lat_lon: `bool`, optional
+            If True then keep the true latitude and longitude
+            coordinates, for grids that have no other coordinates to
+            locate the data.
 
     :Returns:
 
@@ -138,13 +145,12 @@ def _replace_true_lat_lon_with_grid_mapping(spec, gm_name, gm_attrs):
     )[0]:
         return spec
 
+    removed = () if keep_lat_lon else ("latitude", "longitude")
     gm_name = _unique_name(
         gm_name, {*spec.coord_vars, *spec.aux_vars, *spec.data_vars}
     )
     aux_vars = {
-        k: v
-        for k, v in spec.aux_vars.items()
-        if k not in ("latitude", "longitude")
+        k: v for k, v in spec.aux_vars.items() if k not in removed
     }
     aux_vars[gm_name] = ((), np.array(0, dtype="i4"), gm_attrs)
 
@@ -155,9 +161,7 @@ def _replace_true_lat_lon_with_grid_mapping(spec, gm_name, gm_attrs):
             a["grid_mapping"] = gm_name
 
         coords = [
-            c
-            for c in a.get("coordinates", "").split()
-            if c not in ("latitude", "longitude")
+            c for c in a.get("coordinates", "").split() if c not in removed
         ]
         if coords:
             a["coordinates"] = " ".join(coords)
@@ -696,8 +700,9 @@ def _apply_reduced_rotated_gg_grid_mapping(spec, field):
     """Add a rotated pole grid mapping for a reduced rotated Gaussian grid.
 
     The 1-d rotated coordinates are not stored in the GRIB messages,
-    so none are created, and the computed true latitude and longitude
-    are dropped.
+    so none are created. The computed true latitude and longitude are
+    kept, since they are all that locates the data. The reduced
+    Gaussian structure of the grid is not described.
 
     :Parameters:
 
@@ -723,7 +728,7 @@ def _apply_reduced_rotated_gg_grid_mapping(spec, field):
         return spec
 
     return _replace_true_lat_lon_with_grid_mapping(
-        spec, _ROTATED_LL_GRID_MAPPING_NAME, attrs
+        spec, _ROTATED_LL_GRID_MAPPING_NAME, attrs, keep_lat_lon=True
     )
 
 
