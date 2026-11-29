@@ -120,9 +120,10 @@ def _warn_no_grid_file(uuid):
         "The GRIB data are on an unstructured ICON grid, for which only "
         "the cell centre latitudes and longitudes are available. The "
         "cell bounds and connectivity (a UGRID mesh topology) are "
-        "not, so operations that need them, such as regridding or "
-        "conservative area weighting, are not possible. To create "
-        "them, set the 'unstructured_grid_file' mapping option to the "
+        "not, so operations that need them, such as area weighting, "
+        "are not possible. To create them when opening the GRIB "
+        "dataset, in the 'earthkit_options' set the "
+        "'unstructured_grid_file' mapping option to the "
         f"ICON horizontal grid file (uuidOfHGrid={uuid})."
     )
 
