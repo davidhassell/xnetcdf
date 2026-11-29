@@ -7,6 +7,20 @@ import pytest
 import xnetcdf
 
 
+def test_xnetcdf_default_backend_order():
+    """Check the order in which backends are attempted by default."""
+    assert xnetcdf.xnetcdf.backends == (
+        "pyfive",
+        "zarr",
+        "umfive",
+        "netCDF4",
+        "scipy",
+        "earthkit",
+        "xarray",
+        "h5py",
+    )
+
+
 def test_xnetcdf_attributes(data_dir):
     """Check that attributes are parsed correctly."""
     dataset = data_dir / "test.nc"

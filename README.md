@@ -42,8 +42,9 @@ dataset:
 - `umfive`
 - `netCDF4`
 - `scipy.io.netcdf_file`
-- `h5py`
+- `earthkit` (GRIB)
 - `xarray`
+- `h5py`
 
 By default, `xnetcdf` will attempt to open a dataset with each of
 these backends in turn, in the order given above, returning the

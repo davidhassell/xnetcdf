@@ -33,9 +33,9 @@ dataset:
 - `zarr`
 - `umfive`
 - `netCDF4`
+- `scipy.io.netcdf_file`
 - `earthkit` (GRIB, see :ref:`GRIB`)
 - `xarray`
-- `scipy.io.netcdf_file`
 - `h5py`
 
 By default, `xnetcdf` will attempt to open a dataset with each of
@@ -88,8 +88,8 @@ dataset definitions:
 
 - Any of the following allowed backend objects that accesses the
   dataset: `pyfive.File`, `zarr.Group`, `umfive.File`,
-  `netCDF4.Dataset`, `scipy.io.netcdf_file`, `h5py.File`,
-  `xarray.Dataset`, and `xarray.DataTree`.
+  `netCDF4.Dataset`, `earthkit.data.FieldList`, `xarray.Dataset`,
+  `xarray.DataTree`, `h5py.File`, aned `scipy.io.netcdf_file`.
 
 - Any object ``x`` that accesses the dataset and has the same API as
   one of the allowed backend objects. In pratice, this means any

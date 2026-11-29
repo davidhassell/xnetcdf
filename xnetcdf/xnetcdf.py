@@ -41,9 +41,9 @@ _read_functions = {
     "zarr": zarr_read,
     "umfive": umfive_read,
     "netCDF4": netCDF4_read,
+    "scipy": scipy_read,
     "earthkit": earthkit_read,
     "xarray": xarray_read,
-    "scipy": scipy_read,
     "h5py": h5py_read,
 }
 
@@ -88,7 +88,7 @@ class Mixin:
             `str`
                 The name of the backend API, one of ``'pyfive'``,
                 ``'zarr'``, ``'umfive'``, ``'netCDF4'``,
-                ``'earthkit'``, ``'xarray'``, ``'scipy'``, and
+                ``'scipy'``, ``'earthkit'``, ``'xarray'``, and
                 ``'h5py'``
 
         """
@@ -1815,8 +1815,8 @@ class Dataset(Group):
     :Dataset formats:
 
     Supported dataset formats that can be read by at least one of the
-    supported backends are: netCDF-4, netCDF-3, Zarr v3, Zarr v2,
-    Kerchunk, UK Met Office PP, and UK Met Office fields file.
+    supported backends are: netCDF-4, netCDF-3, Zarr v3, Zarr v2, UK
+    Met Office PP, UK Met Office fields file, GRIB, and Kerchunk.
 
     Additionaly, a dataset may be provided as (a subclass of) any of
     the following backend objects: `pyfive.File`, `zarr.Group`,
@@ -1920,12 +1920,8 @@ class Dataset(Group):
             By default *backend* is `None`, which is equivalent to
             providing the ordered sequence of backends:
 
-            ``('pyfive', 'zarr', 'umfive', 'netCDF4', 'earthkit',
-            'xarray', 'scipy', 'h5py')``
-
-
-            ``('pyfive', 'zarr' 'umfive', 'netCDF4',
-            'scipy', 'h5py', 'xarray')``
+            ``('pyfive', 'zarr', 'umfive', 'netCDF4', 'scipy',
+            'earthkit', 'xarray', 'h5py')``
 
             If the dataset is given as a (subclass of a) backend
             object, then that backend must be one of the backends
@@ -1946,14 +1942,16 @@ class Dataset(Group):
             ``'zarr'``         `zarr`                  Zarr v3, Zarr v2
             ``'umfive'``       `umfive`                PP, fields file
             ``'netCDF4'``      `netCDF4`               netCDF-4, netCDF-3
-            ``'xarray'``       `xarray`                Kerchunk
-            ``'earthkit'``     `earthkit.data`         GRIB
             ``'scipy'``        `scipy`                 netCDF-3
+            ``'earthkit'``     `earthkit.data`         GRIB
+            ``'xarray'``       `xarray`                Kerchunk
             ``'h5py'``         `h5py`                  netCDF-4
             =================  ======================  ===================
 
-            Note that the `xarray` library is itself an interface to
-            other backends.
+            Note that some of these backends can themselves read
+            multiple dataset formats, not all of which are shown
+            here. Note that the `xarray` library is itself an
+            interface to other backends.
 
             *Example:*
               To only attempt ``'netCDF4'``: ``'netCDF4'`` or
