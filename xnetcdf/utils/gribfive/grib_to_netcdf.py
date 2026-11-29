@@ -2264,10 +2264,9 @@ def grib_to_netcdf_dataset(
             * ``'decreasing_atmos_pressure'``: `bool`, default True.
               If True, 1-d atmospheric pressure coordinates that are
               strictly increasing (e.g. ``300 -> 1000`` hPa) are
-              reversed to decreasing order (surface-to-top, ``1000
-              -> 300`` hPa), and all variables sharing that
-              dimension are flipped lazily along the corresponding
-              axis.
+              reversed to decreasing order (surface-to-top, ``1000 ->
+              300`` hPa), and all variables sharing that dimension are
+              flipped lazily along the corresponding axis.
 
             * ``'squeeze'``: `bool` or `None`, default True. Whether
               to drop size 1, non-horizontal dimensions (such as
@@ -2276,22 +2275,22 @@ def grib_to_netcdf_dataset(
               entries in ``aux_vars``. Horizontal grid dimensions
               (e.g. ``latitude``, ``longitude``, ``x``, ``y``,
               ``values``) are never squeezed, even when of size 1. If
-              `None`, resolves to False for the ``"earthkit"``
-              profile and True otherwise (e.g. for ``"grib"`` and
+              `None`, resolves to False for the ``"earthkit"`` profile
+              and True otherwise (e.g. for ``"grib"`` and
               ``"mars"``). Singleton ``level_type`` / ``levtype``
               dimensions are always squeezed and folded onto the
               vertical coordinate as a ``level_type`` attribute.
 
             * ``'unstructured_grid_file'``: `str`, path-like or
-              `None`, default `None`. For data on an unstructured
-              ICON grid, the ICON horizontal grid file (netCDF) that
-              has the same ``uuidOfHGrid`` as the GRIB. The GRIB
-              only gives the cell centres, so the file is needed to
-              create the CF-UGRID mesh topology (node coordinates
-              and face to node connectivity), which defines the
-              cells. If it is not given then a warning is issued,
-              and only the cell centre latitudes and longitudes are
-              created. It is ignored for other grids.
+              `None`, default `None`. For data on an unstructured ICON
+              grid, the ICON horizontal grid file (netCDF) that has
+              the same ``uuidOfHGrid`` as the GRIB. The GRIB only
+              gives the cell centres, so the file is needed to create
+              the CF mesh topology (node coordinates and face to node
+              connectivity), which defines the cells. If it is not
+              given then a warning is issued, and only the cell centre
+              latitudes and longitudes are created. It is ignored for
+              other grids.
 
             Setting to `None` (the default) is equivalent to
             providing an empty dictionary.
@@ -2370,13 +2369,12 @@ def grib_to_netcdf_dataset(
 
     * Adds CF grid mappings for rotated latitude-longitude (regular
       and reduced Gaussian), projected (Lambert, Lambert azimuthal
-      equal area, polar stereographic and Mercator) and HEALPix
-      grids, in place of the computed latitude and longitude
+      equal area, polar stereographic and Mercator) and HEALPix grids,
+      in place of the computed latitude and longitude
       coordinates. Reduced Gaussian grids have a single horizontal
       ``values`` dimension, with latitude and longitude as auxiliary
-      coordinates. Data on unstructured ICON grids also get a
-      CF-UGRID mesh topology, if the ICON grid file is provided (see
-      *mapping*).
+      coordinates. Data on unstructured ICON grids also get a CF mesh
+      topology, if the ICON grid file is provided (see *mapping*).
 
     * Sets a ``_FillValue``, and returns missing points as that value
       instead of NaN.

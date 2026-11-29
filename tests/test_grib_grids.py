@@ -461,7 +461,7 @@ def icon_grid_file(tmp_path):
 
 
 def test_icon_mesh_from_grid_file(icon_grid_file):
-    """An ICON grid file makes a CF-UGRID mesh topology."""
+    """An ICON grid file makes a CF mesh topology."""
     from xnetcdf.utils.gribfive.grib_mesh import _apply_icon_mesh
 
     spec = _apply_icon_mesh(

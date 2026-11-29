@@ -732,16 +732,15 @@ def _apply_grid_mapping(spec, ds, unstructured_grid_file=None):
 
     GRIB ``healpix`` and ``reduced_rotated_gg`` grids get a grid
     mapping and lose their computed lat/lon. For GRIB ``rotated_ll``
-    grids the
-    horizontal dimensions are renamed to ``grid_latitude`` and
-    ``grid_longitude``, 1-d rotated coordinate variables are created,
-    and a ``rotated_latitude_longitude`` grid mapping variable is
-    added and referenced by the data variables' ``grid_mapping``
-    attribute. The 2-d true latitude and longitude auxiliary
-    coordinates are removed, because they are not stored in the GRIB
-    messages (they are computed by `earthkit`) and are fully defined
-    by the rotated coordinates and the grid mapping. Specs on other
-    grids are returned unchanged.
+    grids the horizontal dimensions are renamed to ``grid_latitude``
+    and ``grid_longitude``, 1-d rotated coordinate variables are
+    created, and a ``rotated_latitude_longitude`` grid mapping
+    variable is added and referenced by the data variables'
+    ``grid_mapping`` attribute. The 2-d true latitude and longitude
+    auxiliary coordinates are removed, because they are not stored in
+    the GRIB messages (they are computed by `earthkit`) and are fully
+    defined by the rotated coordinates and the grid mapping. Specs on
+    other grids are returned unchanged.
 
     The GRIB south pole of rotation ``(lat_s, lon_s)`` is converted to
     the CF north pole ``(-lat_s, lon_s + 180)``. Rotated grids with a
@@ -758,8 +757,7 @@ def _apply_grid_mapping(spec, ds, unstructured_grid_file=None):
 
         unstructured_grid_file: `str`, path-like or `None`
             The horizontal grid file of an unstructured ICON grid,
-            which defines the mesh topology. Ignored for other
-            grids.
+            which defines the mesh topology. Ignored for other grids.
 
     :Returns:
 

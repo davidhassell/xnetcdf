@@ -1,7 +1,7 @@
-"""CF-UGRID mesh topology for GRIB data on unstructured (ICON) grids.
+"""CF mesh topology for GRIB data on unstructured (ICON) grids.
 
 The GRIB messages only give the cell centres of an ICON grid (via
-`earthkit`), not the cell vertices that CF-UGRID needs to define the
+`earthkit`), not the cell vertices that CF needs to define the
 cells. Those are in the ICON horizontal grid file that the GRIB's
 ``uuidOfHGrid`` identifies, and which the caller has to provide.
 
@@ -121,7 +121,7 @@ def _warn_no_grid_file(uuid):
     warnings.warn(
         "The GRIB data are on an unstructured ICON grid, for which only "
         "the cell centre latitudes and longitudes are available. The "
-        "cell bounds and connectivity (a CF-UGRID mesh topology) are "
+        "cell bounds and connectivity (a CF mesh topology) are "
         "not, so operations that need them, such as regridding or "
         "conservative area weighting, are not possible. To create "
         "them, set the 'unstructured_grid_file' mapping option to the "
@@ -131,7 +131,7 @@ def _warn_no_grid_file(uuid):
 
 
 def _apply_icon_mesh(spec, field, grid_file):
-    """Add a CF-UGRID mesh topology for data on an ICON grid.
+    """Add a CF mesh topology for data on an ICON grid.
 
     The data are taken to be at the cell centres (faces) of the
     triangular mesh. A ``mesh`` topology variable is created, with the

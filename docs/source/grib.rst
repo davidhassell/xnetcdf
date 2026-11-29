@@ -70,11 +70,11 @@ Unstructured ICON grids
 -----------------------
 
 A GRIB message on an unstructured ICON grid gives only the cell
-centres (`earthkit` finds their latitudes and longitudes from the grid's
-``uuidOfHGrid``, by downloading the grid's centres from ECMWF the first
-time that they are needed). The cell vertices, which a CF-UGRID mesh
-topology needs, are only in the ICON horizontal grid file for that
-``uuidOfHGrid``, which has to be provided with the
+centres (`earthkit` finds their latitudes and longitudes from the
+grid's ``uuidOfHGrid``, by downloading the grid's centres from ECMWF
+the first time that they are needed). The cell vertices, which a CF
+mesh topology needs, are only in the ICON horizontal grid file for
+that ``uuidOfHGrid``, which has to be provided with the
 ``unstructured_grid_file`` mapping option:
 
 .. code-block:: python

@@ -2020,8 +2020,8 @@ class Dataset(Group):
               ``'name'`` is the source type (such as ``'file'`` or
               ``'stream'``) that bypasses automatic detection.
 
-            * ``'profile_options'``: Keyword arguments that are
-              passed to the `earthkit.data.xr_engine` profile, such as
+            * ``'profile_options'``: Keyword arguments that are passed
+              to the `earthkit.data.xr_engine` profile, such as
               ``lazy_load`` or ``extra_dims``. The special key
               ``'name'`` is the profile (``'auto'``, ``'mars'``,
               ``'grib'``, etc.), and defaults to ``'auto'``. A profile
@@ -2034,17 +2034,17 @@ class Dataset(Group):
               time coordinates. ``'decreasing_atmos_pressure'``
               (default `True`) reverses strictly increasing 1-d air
               pressure coordinates to decreasing. ``'squeeze'``
-              (default `True`) drops size 1, non-horizontal
-              dimensions from the data variables.
-              ``'unstructured_grid_file'`` (default `None`) is the
-              ICON horizontal grid file that defines the CF-UGRID
-              mesh of data on an unstructured ICON grid. Without it
-              only the cell centres are created, with a warning.
+              (default `True`) drops size 1, non-horizontal dimensions
+              from the data variables.  ``'unstructured_grid_file'``
+              (default `None`) is the ICON horizontal grid file that
+              defines the CF mesh toplogy of data on an unstructured
+              ICON grid. Without it only the cell centres are created,
+              with a warning.
 
-            For example: ``{'from_source_options': {'name':
-            'stream'}, 'profile_options': {'name': 'mars',
-            'extra_dims': ['step']}, 'mapping': {'calendar':
-            '365_day', 'decreasing_atmos_pressure': False}}``
+            For example: ``{'from_source_options': {'name': 'stream'},
+            'profile_options': {'name': 'mars', 'extra_dims':
+            ['step']}, 'mapping': {'calendar': '365_day',
+            'decreasing_atmos_pressure': False}}``
 
         netCDF4_options: `dict` or `None`, optional
             Keyword arguments that are passed to `netCDF4.Dataset`
