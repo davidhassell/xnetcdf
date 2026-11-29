@@ -95,8 +95,8 @@ each cell. The grid file is checked against the GRIB's ``uuidOfHGrid``.
 Without the grid file a warning is issued, and the data have only the
 cell centre latitudes and longitudes. That is enough for many
 purposes, such as taking a maximum, but not for anything that needs
-the cells or their neighbours, such as regridding. The connectivity is
-not guessed.
+the cells or their neighbours, such as area weighting. The
+connectivity is not guessed.
 
 Limitations
 -----------
