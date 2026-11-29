@@ -399,6 +399,37 @@ def _as_fieldlist(ds, source_type, source_kwargs):
     )
 
 
+def _fix_land_fraction_attrs(attrs):
+    """Correct the attributes of a land-sea mask that is a fraction.
+
+    GRIB names the ECMWF ``lsm`` parameter ``land_binary_mask``, but
+    its values are a fraction between 0 and 1 (units ``(0 - 1)``),
+    which CF describes with ``land_area_fraction`` and units ``1``.
+    Only that parameter (``paramId`` 172) is changed, so that no data
+    need be read to decide.
+
+    :Parameters:
+
+        attrs: `dict`
+            The variable attributes, updated in-place.
+
+    :Returns:
+
+        `None`
+
+    """
+    if (
+        attrs.get("paramId") != 172
+        or attrs.get("standard_name") != "land_binary_mask"
+    ):
+        return
+
+    units = str(attrs.get("units", "")).replace(" ", "")
+    if units in ("(0-1)", "percent", "%"):
+        attrs["standard_name"] = "land_area_fraction"
+        attrs["units"] = "1"
+
+
 def _extract_grib_cell_method_hints(source):
     """Infer CF cell_methods from a variable's GRIB field list.
 
@@ -1434,6 +1465,7 @@ def _get_dataset_builder_cls():
                         attrs.update(ek_attrs)
 
                 attrs.update(vb.fixed_local_attrs)
+                _fix_land_fraction_attrs(attrs)
                 data = vb.data_maker(vb.tensor, vb.var_dims, vb.name)
                 fill_value = _default_fill_value(data.dtype)
                 if fill_value is not None:

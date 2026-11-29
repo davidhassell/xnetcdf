@@ -431,3 +431,12 @@ def test_grib_profile_has_no_scalar_level_for_named_surface(data_dir):
         assert "level" not in spec.coord_vars
         for _, _, attrs in spec.data_vars.values():
             assert "level" not in attrs["coordinates"].split()
+
+
+def test_grib_fractional_land_sea_mask_attrs(data_dir):
+    """The fractional ECMWF ``lsm`` is not a CF binary mask."""
+    path = str(data_dir / "lsm.N128.grib")
+    with grib_to_netcdf_dataset(path) as spec:
+        _, _, attrs = spec.data_vars["lsm"]
+        assert attrs["standard_name"] == "land_area_fraction"
+        assert attrs["units"] == "1"
