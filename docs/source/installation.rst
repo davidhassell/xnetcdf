@@ -5,11 +5,11 @@ Installation
 
 The only library needed to import `xnetcdf`, besides Python, is
 `numpy` (version 2.0.0 or later). Each of the backend libraries
-`pyfive`, `netCDF4`, `zarr`, `umfive`, `earthkit-data`, `xarray`,
-`h5py`, and `scipy.io.netcdf_file` is only imported when that backend
-is used to read a dataset, so it is not a problem, in general, if a
-backend library is not importable -- it just reduces the size of the
-pool of backends that are available for reading a dataset.
+`pyfive`, `netCDF4`, `zarr`, `umfive`, `scipy`, `earthkit-data`,
+`xarray`, and `h5py` is only imported when that backend is used to
+read a dataset, so it is not a problem, in general, if a backend
+library is not importable -- it just reduces the size of the pool of
+backends that are available for reading a dataset.
 
 Nevertheless, installing `xnetcdf` also installs all of the backend
 libraries, so that any supported format can be read without further

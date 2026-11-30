@@ -31,8 +31,7 @@ class File(Mapping):
 
     :Interoperability:
 
-    This class has enough of the `pyfive` API to allow it to be used
-    by `xnetcdf.Dataset` through its ``'earthkit'`` backend.
+    This class follows the `pyfive` API.
 
     :Initialisation:
 

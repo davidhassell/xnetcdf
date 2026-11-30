@@ -33,8 +33,8 @@ dataset:
 - `zarr`
 - `umfive`
 - `netCDF4`
-- `scipy.io.netcdf_file`
-- `earthkit` (GRIB, see :ref:`GRIB`)
+- `scipy`
+- `earthkit` (see :ref:`GRIB`)
 - `xarray`
 - `h5py`
 
@@ -57,7 +57,7 @@ supported backends (shown in brackets) are:
   (`pyfive`, `zarr`, `netCDF4`, `h5py`, `xarray`)
 - `netCDF-3
   <https://docs.unidata.ucar.edu/nug/current/netcdf_introduction.html>`_
-  (`netCDF4`, `scipy.io.netcdf_file`)
+  (`netCDF4`, `scipy`)
 - `Zarr v3
   <https://zarr-specs.readthedocs.io/en/latest/specs.html>`_
   (`zarr`, `xarray`)
@@ -88,8 +88,9 @@ dataset definitions:
 
 - Any of the following allowed backend objects that accesses the
   dataset: `pyfive.File`, `zarr.Group`, `umfive.File`,
-  `netCDF4.Dataset`, `earthkit.data.FieldList`, `xarray.Dataset`,
-  `xarray.DataTree`, `h5py.File`, aned `scipy.io.netcdf_file`.
+  `netCDF4.Dataset`, `scipy.io.netcdf_file`,
+  `earthkit.data.FieldList`, `xarray.Dataset`, `xarray.DataTree`, and
+  `h5py.File`.
 
 - Any object ``x`` that accesses the dataset and has the same API as
   one of the allowed backend objects. In pratice, this means any
