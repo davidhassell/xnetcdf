@@ -659,14 +659,13 @@ class LazyTensorArray:
               narrowed or made optional, after testing against
               `earthkit.data`'s reader internals.
 
-    .. note:: The lock pickles safely (see `_PicklableLock`), but
-              whether a `LazyTensorArray` as a whole can be pickled,
-              such as for use with a multiprocessing or distributed
-              scheduler, has not been tested. It also depends on
-              whether the underlying `earthkit` tensor can be
-              pickled, which is governed by `earthkit.data`'s
-              ``grib-file-serialisation-policy`` configuration. This
-              is currently not something that is handled here.
+    .. note:: The lock pickles safely (see `_PicklableLock`), and a
+              `LazyTensorArray` as a whole has been tested with the
+              dask ``processes`` scheduler. Pickling the underlying
+              `earthkit` tensor is governed by `earthkit.data`'s
+              ``grib-file-serialisation-policy`` configuration, which
+              is not handled here, and has not been tested with a
+              distributed scheduler.
 
     """
 
