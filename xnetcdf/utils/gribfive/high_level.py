@@ -71,6 +71,27 @@ class File(Mapping):
               them in the data arrays. If `None`, resolves to False
               for the ``'earthkit'`` profile and True otherwise.
 
+            * ``'derive_bounds'``: `bool`, default True. If True then
+              cell bounds are derived for equally spaced 1-d
+              horizontal coordinates (including projection and
+              rotated-pole coordinates), as the mid-points between
+              neighbouring points. GRIB defines grid points, not
+              cells, so these bounds are an assumption. If False then
+              no such bounds are created. Time and vertical bounds
+              are described by the GRIB metadata, and are not
+              affected.
+
+            * ``'unstructured_grid_file'``: `str`, path-like or
+              `None`, default `None`. For data on an unstructured ICON
+              grid, the ICON horizontal grid file (netCDF) that has
+              the same ``uuidOfHGrid`` as the GRIB. The GRIB only
+              gives the cell centres, so the file is needed to create
+              the UGRID mesh topology (node coordinates and face to
+              node connectivity), which defines the cells. If it is
+              not given then a warning is issued, and only the cell
+              centre latitudes and longitudes are created. It is
+              ignored for other grids.
+
             Setting to `None` (the default) is equivalent to
             providing an empty dictionary.
 
