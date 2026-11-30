@@ -47,7 +47,10 @@ _read_functions = {
     "h5py": h5py_read,
 }
 
-backends = tuple(_read_functions)
+# Include 'netcdf_file' to ease the transition to 'scipy' for upstream
+# libraries. 'netcdf_file' will still work (for now), but using it
+# will trigger a deprecation warning.
+backends = tuple(_read_functions) + ('netcdf_file',)
 """Supported backends available for accessing datasets, in the order in
 which access is attempted."""
 
@@ -2221,20 +2224,20 @@ class Dataset(Group):
         if zarr_options:
             read_options["zarr"] = zarr_options
 
-        if xarray_options:
-            read_options["xarray"] = xarray_options
-
         if umfive_options:
             read_options["umfive"] = umfive_options
-
-        if earthkit_options:
-            read_options["earthkit"] = earthkit_options
 
         if netCDF4_options:
             read_options["netCDF4"] = netCDF4_options
 
         if scipy_options:
             read_options["scipy"] = scipy_options
+
+        if earthkit_options:
+            read_options["earthkit"] = earthkit_options
+
+        if xarray_options:
+            read_options["xarray"] = xarray_options
 
         if h5py_options:
             read_options["h5py"] = h5py_options
@@ -2253,6 +2256,17 @@ class Dataset(Group):
             # Restrict the reading to selected backends
             if isinstance(backend, str):
                 backend = (backend,)
+
+            if "netcdf_file" in backend:
+                warnings.warn(
+                    "Backend 'netcdf_file' was deprecated at version 0.4.0. "
+                    "Use backend 'scipy' instead",
+                    DeprecationWarning,
+                    stacklevel=2,
+                )
+                # Change 'netcdf_file' to 'scipy' for now (see the
+                # definition of `xnetcdf.backends`).
+                backend = ["scipy" if b == "netcdf_file" else b for b in backend]
 
             try:
                 read_functions = {b: _read_functions[b] for b in backend}

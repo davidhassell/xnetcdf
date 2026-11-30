@@ -9,7 +9,7 @@ import xnetcdf
 
 def test_xnetcdf_default_backend_order():
     """Check the order in which backends are attempted by default."""
-    assert xnetcdf.xnetcdf.backends == (
+    assert xnetcdf.xnetcdf.backends[:8] == (
         "pyfive",
         "zarr",
         "umfive",
