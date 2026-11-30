@@ -51,14 +51,15 @@ CF (``'mapping'``). For example:
 
 See `xnetcdf.Dataset` for all of the options.
 
-Using ``gribfive`` directly
----------------------------
+Using `gribfive` directly
+-------------------------
 
-The conversion of GRIB to a netCDF-4 like view is provided by the
-``xnetcdf.gribfive`` package (which calls `earthkit.data`), whose
-`xnetcdf.gribfive.File` has the same read-only API as `pyfive.File` and
-`umfive.File`. It can be used on its own, without `xnetcdf.Dataset`,
-and takes the ``earthkit_options`` sections as keyword arguments:
+The conversion of GRIB to a netCDFpview is provided by the internal
+`xnetcdf.gribfive` package (which calls `earthkit.data`), whose
+`xnetcdf.gribfive.File` class has the same read-only API as
+`pyfive.File` and `umfive.File`. It can be used on its own, without
+`xnetcdf.Dataset`, and takes the ``earthkit_options`` sections as
+keyword arguments:
 
 .. code-block:: python
 
@@ -67,15 +68,21 @@ and takes the ``earthkit_options`` sections as keyword arguments:
    ... )
    >>> f["t"].shape
 
-Unstructured ICON grids
------------------------
+Unstructured grids
+------------------
 
-A GRIB message on an unstructured ICON grid gives only the cell
-centres (`earthkit` finds their latitudes and longitudes from the
-grid's ``uuidOfHGrid``, by downloading the grid's centres from ECMWF
-the first time that they are needed). The cell vertices, which a UGRID
-mesh topology needs, are only in the ICON horizontal grid file for
-that ``uuidOfHGrid``, which has to be provided with the
+A GRIB message on an unstructured grid does not contain the cell
+centres, only the identifier of the grid (``uuidOfHGrid``).
+`earthkit` can find the centre latitudes and longitudes of the ICON-DWD,
+ICON-CH, ICON-MPIM, FESOM and ORCA grids by looking up that identifier
+in its registry of grids, and downloading the grid's centres from ECMWF
+the first time that they are needed. Only ICON is currently supported by
+`xnetcdf`. The data are assumed to be at the cell centres (not the
+edges or vertices), because the GRIB message does not say where on the
+mesh they are, and `earthkit` only knows the cell centres of ICON
+grids. The registry has the cell centres only: the cell vertices,
+which a UGRID mesh topology needs, are only in the ICON horizontal grid
+file for that ``uuidOfHGrid``, which has to be provided with the
 ``unstructured_grid_file`` mapping option:
 
 .. code-block:: python
@@ -112,9 +119,17 @@ Limitations
   does not fit in GRIB1. It is deliberate: a CF coordinate variable
   can not contain missing values.
 
-* Of the unstructured grids, only ICON is supported, and only for data
-  at the cell centres (not the edges or vertices of the mesh). Only the
-  face to node connectivity is created.
+* Unstructured grids other than ICON (such as FESOM or ORCA) get the
+  cell centre latitudes and longitudes that `earthkit` finds, but no
+  mesh topology. For ICON, the data are assumed to be at the cell
+  centres (not the edges or vertices of the mesh), and only the face
+  to node connectivity is created. `earthkit` also provides mesh
+  connectivity for FESOM grids, but this is not used.
 
-* Reduced Gaussian grids are not yet supported, because they await
-  CF-1.14.
+* The reduced Gaussian structure of the grid is not described, because
+  it awaits CF-1.14. Reduced Gaussian data have only the latitudes and
+  longitudes that `earthkit` computes, on a single ``values``
+  dimension. Reduced rotated Gaussian data also get a
+  ``rotated_latitude_longitude`` grid mapping, which records the
+  rotation but not the Gaussian structure (CF has no combined grid
+  mapping).
