@@ -64,21 +64,46 @@ def test_calendar_changes_time_values(data_dir, write_grib, calendar):
     path = write_grib(
         data_dir / "tuv_pl.grib",
         "leap.grib",
-        [[("dataDate", 20200301), ("dataTime", 0)]],
+        [[("dataDate", 20200301), ("dataTime", 0), ("stepRange", "6")]],
     )
     with grib_to_netcdf_dataset(
         str(path), mapping={"calendar": calendar}
     ) as spec:
-        _, value, attrs = spec.aux_vars["forecast_reference_time"]
-        assert attrs["calendar"] == calendar
-        date = cftime.num2date(
-            float(np.ravel(value)[0]),
-            attrs["units"],
-            calendar=calendar,
-        )
+        for name, hour in (("forecast_reference_time", 0), ("time", 6)):
+            _, value, attrs = spec.aux_vars[name]
+            assert attrs["calendar"] == calendar
+            date = cftime.num2date(
+                float(np.ravel(value)[0]),
+                attrs["units"],
+                calendar=calendar,
+            )
+            assert (date.year, date.month, date.day) == (2020, 3, 1)
+            assert date.hour == hour
 
-    assert (date.year, date.month, date.day) == (2020, 3, 1)
-    assert date.hour == 0
+
+def test_calendar_changes_numeric_time_values(data_dir, write_grib):
+    """Each calendar gives different numbers for the same date."""
+    path = write_grib(
+        data_dir / "tuv_pl.grib",
+        "leap.grib",
+        [[("dataDate", 20200301), ("dataTime", 0), ("stepRange", "6")]],
+    )
+    values = {}
+    for calendar in ("proleptic_gregorian", "365_day"):
+        with grib_to_netcdf_dataset(
+            str(path), mapping={"calendar": calendar}
+        ) as spec:
+            values[calendar] = {
+                n: float(np.ravel(spec.aux_vars[n][1])[0])
+                for n in ("forecast_reference_time", "time")
+            }
+
+    # 2020 has a 29 February in one calendar, but not the other
+    for name in ("forecast_reference_time", "time"):
+        assert (
+            values["proleptic_gregorian"][name] - values["365_day"][name]
+            == 1
+        )
 
 
 def test_grib_cell_methods_use_existing_time_axis():
