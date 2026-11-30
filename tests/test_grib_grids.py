@@ -343,6 +343,46 @@ def test_compute_1d_spatial_bounds():
     assert f("longitude", np.array(["a", "b"])) is None
     assert f("longitude", np.array([0.0, np.nan, 2.0])) is None
 
+    # Rounding noise is allowed, but gradually varying spacing is not
+    noisy = np.arange(10.0) * 0.1 + np.array([1e-12, -1e-12] * 5)
+    assert f("x", noisy) is not None
+    assert f("x", np.array([0.0, 10.0, 20.01, 30.04])) is None
+
+def _horizontal_bounds_vars(spec):
+    """Names of horizontal coordinates that have bounds."""
+    horiz = {"longitude", "latitude", "grid_longitude", "grid_latitude"}
+    horiz |= {"x", "y"}
+    return {
+        n
+        for n, (_, _, a) in {**spec.coord_vars, **spec.aux_vars}.items()
+        if n in horiz and "bounds" in a
+    }
+
+
+def test_derive_bounds_option(data_dir):
+    """derive_bounds=False omits assumed horizontal bounds only."""
+    for name in (
+        "tuv_pl.grib",
+        "rotated_wind_20x20.grib",
+        "mercator.grib",
+        "lambert_12x10.grib1",
+    ):
+        path = str(data_dir / name)
+        on = grib_to_netcdf_dataset(path)
+        off = grib_to_netcdf_dataset(path, mapping={"derive_bounds": False})
+        assert _horizontal_bounds_vars(on), name
+        assert not _horizontal_bounds_vars(off), name
+
+        # Only the horizontal bounds variables are removed
+        removed = set(on.aux_vars) - set(off.aux_vars)
+        assert removed
+        assert all(
+            n.removesuffix("_bnds") in _horizontal_bounds_vars(on)
+            for n in removed
+        ), name
+        on.close()
+        off.close()
+
 
 def test_horizontal_bounds_only_where_midpoints_are_valid(data_dir):
     """Cell bounds are made only for evenly spaced 1-d axes."""

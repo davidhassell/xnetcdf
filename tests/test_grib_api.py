@@ -168,6 +168,7 @@ def test_parse_options():
             "decreasing_atmos_pressure": True,
             "squeeze": False,
             "unstructured_grid_file": None,
+            "derive_bounds": True,
         },
         "file",
         {"x": 1},

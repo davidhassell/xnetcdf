@@ -2036,7 +2036,11 @@ class Dataset(Group):
               (default `True`) reverses strictly increasing 1-d air
               pressure coordinates to decreasing. ``'squeeze'``
               (default `True`) drops size 1, non-horizontal dimensions
-              from the data variables.  ``'unstructured_grid_file'``
+              from the data variables.  ``'derive_bounds'`` (default
+              `True`) derives mid-point cell bounds for equally
+              spaced 1-d horizontal coordinates, which GRIB does not
+              define; set to `False` to omit them.
+              ``'unstructured_grid_file'``
               (default `None`) is the ICON horizontal grid file that
               defines the UGRID mesh topology of data on an unstructured
               ICON grid. Without it only the cell centres are created,

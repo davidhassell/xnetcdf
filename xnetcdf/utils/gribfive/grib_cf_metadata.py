@@ -220,8 +220,10 @@ def _compute_1d_spatial_bounds(name, arr):
     if not (np.all(diffs > 0) or np.all(diffs < 0)):
         return None
 
-    # Mid-points are only valid cell edges for equally spaced points
-    if not np.allclose(diffs, diffs[0], rtol=1e-3, atol=0):
+    # Mid-points are only valid cell edges for equally spaced points.
+    # The tolerance allows for rounding in the GRIB increments, but
+    # not for gradually varying spacing.
+    if not np.allclose(diffs, np.mean(diffs), rtol=1e-6, atol=0):
         return None
 
     edges = np.empty(vals.size + 1, dtype=np.float64)

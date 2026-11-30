@@ -2187,6 +2187,7 @@ _MAPPING_KEYS = (
     "decreasing_atmos_pressure",
     "squeeze",
     "unstructured_grid_file",
+    "derive_bounds",
 )
 
 
@@ -2253,6 +2254,7 @@ def _parse_options(mapping, from_source_options, profile_options):
         "decreasing_atmos_pressure": True,
         "squeeze": True,
         "unstructured_grid_file": None,
+        "derive_bounds": True,
         **mapping,
     }
 
@@ -2323,6 +2325,16 @@ def grib_to_netcdf_dataset(
               ``"mars"``). Singleton ``level_type`` / ``levtype``
               dimensions are always squeezed and folded onto the
               vertical coordinate as a ``level_type`` attribute.
+
+            * ``'derive_bounds'``: `bool`, default `True`. If `True`
+              then cell bounds are derived for equally spaced 1-d
+              horizontal coordinates (including projection and
+              rotated-pole coordinates), as the mid-points between
+              neighbouring points. GRIB defines grid points, not
+              cells, so these bounds are an assumption. If `False`
+              then no such bounds are created. Time and vertical
+              bounds are described by the GRIB metadata, and are not
+              affected.
 
             * ``'unstructured_grid_file'``: `str`, path-like or
               `None`, default `None`. For data on an unstructured ICON
@@ -2495,12 +2507,16 @@ def grib_to_netcdf_dataset(
         calendar=calendar,
         decreasing_atmos_pressure=decreasing_atmos_pressure,
         horizontal_bounds=(
-            _grid_type(ds[0]) in _MIDPOINT_BOUNDS_GRID_TYPES
+            mapping["derive_bounds"]
+            and _grid_type(ds[0]) in _MIDPOINT_BOUNDS_GRID_TYPES
         ),
     )
     spec = _layer_dimension_to_depth(spec)
     spec = _apply_vertical_fixes(spec, ds)
     spec = _name_coordinates_after_standard_names(spec)
     return _apply_grid_mapping(
-        spec, ds, unstructured_grid_file=mapping["unstructured_grid_file"]
+        spec,
+        ds,
+        unstructured_grid_file=mapping["unstructured_grid_file"],
+        derive_bounds=mapping["derive_bounds"],
     )

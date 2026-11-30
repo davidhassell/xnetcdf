@@ -5,28 +5,29 @@ GRIB datasets
 
 GRIB edition 1 and 2 datasets are read with the ``earthkit`` backend,
 which uses `earthkit-data <https://earthkit-data.readthedocs.io>`_.
-The fields of the dataset are combined into N-d variables, described
-with CF metadata, so that the result is a netCDF-like view of the
+The fields of the GRIB dataset are combined into N-d variables and
+described with CF metadata, so that the result is a netCDF-view of the
 GRIB.
 
 Nothing needs to be specified to open a GRIB dataset, since the
-backends that can't read it will fail and ``earthkit`` will then be
-tried. To skip the other backends, use ``backend='earthkit'``:
-
-.. code-block:: python
-
-   >>> import xnetcdf
-   >>> nc = xnetcdf.Dataset("era5.grib", backend="earthkit")
-   >>> nc['t']
+backends that can't read it will fail and `earthkit` will then be
+tried. To skip the other backends, use the ``backend='earthkit'`` as
+an option to `xnetcdf.Dataset`.
 
 CF metadata
 -----------
 
 The coordinates, bounds, cell methods, grid mappings, valid time and
-time encoding are created by `xnetcdf`, from the GRIB metadata, so
-that they follow the CF conventions as far as possible. Nothing is
-invented: if the GRIB does not describe a coordinate or bounds, then
-they are not created.
+time encoding are created by `xnetcdf` from the GRIB metadata, so that
+they follow the CF conventions as far as possible. Coordinates and
+bounds are not guessed, with one exception: GRIB defines grid points,
+not cells, so the cell bounds of equally spaced 1-d horizontal
+coordinates are assumed to be the mid-points between neighbouring
+points (latitude bounds are clipped to the poles). No bounds are
+created for unequally spaced coordinates, and the ``derive_bounds``
+mapping option can be set to `False` to omit the assumed bounds
+altogether. Time and vertical bounds are described by the GRIB
+metadata, and are always created.
 
 Options
 -------

@@ -470,7 +470,7 @@ def _projected_coordinates(field, proj, ny, nx):
     return y0 + dy * np.arange(ny), x0 + dx * np.arange(nx)
 
 
-def _apply_projected_grid_mapping(spec, field):
+def _apply_projected_grid_mapping(spec, field, derive_bounds=True):
     """Add projection coordinates and a grid mapping to a projected grid.
 
     The 2-d true latitude and longitude are removed, since they are
@@ -485,6 +485,10 @@ def _apply_projected_grid_mapping(spec, field):
 
         field: `earthkit.data.Field`
             A GRIB field that defines the grid.
+
+        derive_bounds: `bool`, optional
+            If False then do not derive mid-point cell bounds for
+            the projection coordinates.
 
     :Returns:
 
@@ -602,6 +606,7 @@ def _apply_projected_grid_mapping(spec, field):
         coord_vars,
         aux_vars,
         None,
+        horizontal_bounds=derive_bounds,
     )
     aux_vars.update(bnds_vars)
 
@@ -732,7 +737,9 @@ def _apply_reduced_rotated_gg_grid_mapping(spec, field):
     )
 
 
-def _apply_grid_mapping(spec, ds, unstructured_grid_file=None):
+def _apply_grid_mapping(
+    spec, ds, unstructured_grid_file=None, derive_bounds=True
+):
     """Add CF grid mapping information for supported grids.
 
     GRIB ``healpix`` and ``reduced_rotated_gg`` grids get a grid
@@ -764,6 +771,10 @@ def _apply_grid_mapping(spec, ds, unstructured_grid_file=None):
             The horizontal grid file of an unstructured ICON grid,
             which defines the mesh topology. Ignored for other grids.
 
+        derive_bounds: `bool`, optional
+            If False then do not derive mid-point cell bounds for
+            the new horizontal coordinates.
+
     :Returns:
 
         `NetCDFDataset`
@@ -781,7 +792,7 @@ def _apply_grid_mapping(spec, ds, unstructured_grid_file=None):
         return _apply_reduced_rotated_gg_grid_mapping(spec, field)
 
     if grid_type in _PROJECTED_GRID_TYPES:
-        return _apply_projected_grid_mapping(spec, field)
+        return _apply_projected_grid_mapping(spec, field, derive_bounds)
 
     if grid_type != "rotated_ll" or _has_rotation_angle(field):
         return spec
@@ -864,7 +875,11 @@ def _apply_grid_mapping(spec, ds, unstructured_grid_file=None):
     # Cell bounds for the new rotated coordinates, assuming that the
     # grid points are cell centres (as for regular lat/lon grids)
     dimensions, bnds_vars, _ = _build_cell_bounds(
-        dimensions, coord_vars, aux_vars, None
+        dimensions,
+        coord_vars,
+        aux_vars,
+        None,
+        horizontal_bounds=derive_bounds,
     )
     aux_vars.update(bnds_vars)
 
