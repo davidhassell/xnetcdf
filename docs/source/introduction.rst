@@ -34,7 +34,7 @@ dataset:
 - `umfive`
 - `netCDF4`
 - `scipy`
-- `earthkit` (see :ref:`GRIB`)
+- `earthkit`
 - `xarray`
 - `h5py`
 
@@ -54,7 +54,7 @@ supported backends (shown in brackets) are:
 
 - `netCDF-4
   <https://docs.unidata.ucar.edu/nug/current/netcdf_introduction.html>`_
-  (`pyfive`, `zarr`, `netCDF4`, `h5py`, `xarray`)
+  (`pyfive`, `zarr`, `netCDF4`, `xarray`, `h5py`)
 - `netCDF-3
   <https://docs.unidata.ucar.edu/nug/current/netcdf_introduction.html>`_
   (`netCDF4`, `scipy`)
@@ -63,13 +63,14 @@ supported backends (shown in brackets) are:
   (`zarr`, `xarray`)
 - `Zarr v2 <https://zarr-specs.readthedocs.io/en/latest/v2/v2.0.html>`_ 
   (`zarr`, `netCDF4`, `xarray`)
-- `Kerchunk <https://fsspec.github.io/kerchunk>`_ (`zarr`, `xarray`)
 - `UK Met Office PP
   <https://artefacts.ceda.ac.uk/badc_datadocs/um/umdp_F3-UMDPF3.pdf>`_
   (`umfive`)
 - `UK Met Office fields file
   <https://artefacts.ceda.ac.uk/badc_datadocs/um/umdp_F3-UMDPF3.pdf>`_
   (`umfive`)
+- `GRIB <https://library.wmo.int/idurl/4/35625>`_ (`earthkit`)
+- `Kerchunk <https://fsspec.github.io/kerchunk>`_ (`zarr`, `xarray`)
 
 Dataset definitions
 ^^^^^^^^^^^^^^^^^^^
