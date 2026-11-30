@@ -3,8 +3,11 @@
 # For the full list of built-in configuration values, see the documentation:
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
 
+import datetime
 import os
+import re
 import sys
+from importlib.metadata import version as _package_version
 
 sys.path.insert(0, os.path.abspath("../../src"))
 
@@ -12,9 +15,12 @@ sys.path.insert(0, os.path.abspath("../../src"))
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
 project = "xnetcdf"
-copyright = "2026, xnetcdf Development Team"
+copyright = f"{datetime.date.today().year}, xnetcdf Development Team"
 author = "xnetcdf Development Team"
-version = "0.4.0"
+
+# The release number of the installed package, without any development
+# or local version suffix (e.g. "0.4.0" from "0.4.0.dev5+g1a2b3c4.d2026")
+version = re.match(r"\d+(\.\d+)*", _package_version("xnetcdf")).group()
 release = version
 
 # -- General configuration ---------------------------------------------------
