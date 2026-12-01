@@ -11,6 +11,12 @@ read a dataset, so it is not a problem, in general, if a backend
 library is not importable it just reduces the size of the pool of
 backends that are available for reading a dataset.
 
+Two further libraries are used when reading GRIB datasets with the
+`earthkit-data` backend, and are installed with `xnetcdf`: `pyproj`,
+which is needed to describe projected grids with CF grid mappings,
+and `cftime`, which is needed to encode times in non-default
+calendars.
+
 Nonetheless, installing `xnetcdf` also installs all of the backend
 libraries, so that any supported format can be read without further
 steps. `xnetcdf` can be installed using ``pip`` using the command:

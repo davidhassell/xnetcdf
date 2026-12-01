@@ -272,16 +272,13 @@ def _cf_attrs_from_proj(proj):
     :Returns:
 
         `dict` or `None`
-            The attributes, or `None` if `pyproj` is not available or
-            can't describe the CRS (it can't for the spherical
+            The attributes, or `None` if `pyproj` can't describe the
+            CRS (it can't for the spherical
             ``lambert_azimuthal_equal_area`` and
             ``lambert_cylindrical_equal_area``).
 
     """
-    try:
-        import pyproj
-    except ImportError:
-        return
+    import pyproj
 
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -435,15 +432,11 @@ def _projected_coordinates(field, proj, ny, nx):
 
     :Returns:
 
-        `tuple` or `None`
-            The 1-d ``(y, x)`` coordinates, or `None` if `pyproj` is
-            not available.
+        `tuple`
+            The 1-d ``(y, x)`` coordinates.
 
     """
-    try:
-        import pyproj
-    except ImportError:
-        return
+    import pyproj
 
     crs = pyproj.CRS.from_proj4(proj)
     transformer = pyproj.Transformer.from_crs(
@@ -533,8 +526,6 @@ def _apply_projected_grid_mapping(spec, field, derive_bounds=True):
         ny, nx = spec.dimensions["latitude"], spec.dimensions["longitude"]
 
     coords = _projected_coordinates(field, proj, ny, nx)
-    if coords is None:
-        return spec
 
     rename = {"latitude": ydim, "longitude": xdim}
 
