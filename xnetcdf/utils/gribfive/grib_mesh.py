@@ -115,7 +115,19 @@ def _read_icon_grid_file(path, ncells, uuid):
 
 
 def _warn_no_grid_file(uuid):
-    """Warn that the mesh topology can't be made."""
+    """Warn that the mesh topology can't be made.
+
+    :Parameters:
+
+        uuid: `str`
+            The ``uuidOfHGrid`` of the GRIB data, which identifies the
+            ICON horizontal grid file that is needed.
+
+    :Returns:
+
+        `None`
+
+    """
     _warn_user(
         "The GRIB data are on an unstructured ICON grid, for which only "
         "the cell centre latitudes and longitudes are available. The "

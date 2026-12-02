@@ -466,6 +466,7 @@ def _build_cell_bounds(
                 continue
 
             def _container(name):
+                """Return the dictionary that holds variable *name*."""
                 return coord_vars if name in coord_vars else aux_vars
 
             durations = None

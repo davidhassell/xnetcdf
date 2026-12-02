@@ -335,6 +335,7 @@ def _projected_grid_definition(field):
     proj_axes = f"+a={a!r} +b={b!r}"
 
     def get(key):
+        """Return GRIB key *key* as a `float`, or `None` if missing."""
         v = _field_meta(field, key)
         return None if v is None else float(v)
 
@@ -530,6 +531,7 @@ def _apply_projected_grid_mapping(spec, field, derive_bounds=True):
     rename = {"latitude": ydim, "longitude": xdim}
 
     def _rename(dims):
+        """Return *dims* with the horizontal dimensions renamed."""
         return tuple(rename.get(d, d) if (ydim, xdim) != lat_dims else d
                      for d in dims)
 
@@ -665,6 +667,7 @@ def _apply_healpix_grid_mapping(spec, field):
     # The cell index is implied by the grid definition, and the data
     # are stored in index order
     def _rename(dims):
+        """Return *dims* with the HEALPix dimension renamed."""
         return tuple("healpix_index" if d == hdim else d for d in dims)
 
     dimensions = {
@@ -812,6 +815,7 @@ def _apply_grid_mapping(
         return spec
 
     def _rename(dims):
+        """Return *dims* with the rotated grid dimensions renamed."""
         return tuple(rename.get(d, d) for d in dims)
 
     dimensions = {rename.get(d, d): n for d, n in spec.dimensions.items()}

@@ -1,3 +1,5 @@
+"""The `File` class, a `pyfive`-like view of a GRIB file."""
+
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -217,9 +219,18 @@ class File(Mapping):
         self._data_variable_names = data_variable_names
 
     def __enter__(self):
+        """Enter the runtime context for this file.
+
+        :Returns:
+
+            `File`
+                The file itself.
+
+        """
         return self
 
     def __exit__(self, _exc_type, _exc, _tb):
+        """Exit the runtime context, closing the file."""
         self.close()
 
     def __getitem__(self, path: str):
@@ -227,6 +238,25 @@ class File(Mapping):
 
         Paths may start with ``.``, ``/``, or ``./``, and a trailing
         ``/`` is ignored. A path may be an empty string.
+
+        :Parameters:
+
+            path: `str`
+                The path of a variable, or of the file itself.
+
+        :Returns:
+
+            `File` or `Variable`
+                The file itself if *path* is empty, otherwise the
+                variable with that name.
+
+        :Raises:
+
+            `KeyError`
+                If there is no such variable, or the path is nested.
+
+            `TypeError`
+                If *path* is not a string.
 
         """
         if not isinstance(path, str):
@@ -251,11 +281,24 @@ class File(Mapping):
         return self.variables[key]
 
     def __iter__(self):
-        """Return an iterator over the variable mapping keys."""
+        """Return an iterator over the variable mapping keys.
+
+        :Returns:
+
+            `iterator`
+                An iterator over the variable names.
+
+        """
         return iter(self.variables)
 
     def __len__(self):
-        """The number of data and metadata variables."""
+        """The number of data and metadata variables.
+
+        :Returns:
+
+            `int`
+
+        """
         return len(self.variables)
 
     @property

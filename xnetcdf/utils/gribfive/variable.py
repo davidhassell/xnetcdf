@@ -1,3 +1,5 @@
+"""Variable classes that mimic the `pyfive` dataset API."""
+
 from math import prod
 
 import numpy as np
@@ -29,7 +31,20 @@ class _Mixin:
     """Mixin class for dataset variables."""
 
     def __getitem__(self, key):
-        """Return a subspace of the data array."""
+        """Return a subspace of the data array.
+
+        :Parameters:
+
+            key:
+                The index expression, with orthogonal indexing
+                semantics.
+
+        :Returns:
+
+            `numpy.ndarray`
+                The subspace of the data.
+
+        """
         data = self._data
         if data is None:
             raise ValueError(
@@ -40,6 +55,18 @@ class _Mixin:
         return data[key]
 
     def __len__(self):
+        """The size of the first dimension.
+
+        :Returns:
+
+            `int`
+
+        :Raises:
+
+            `TypeError`
+                If the variable is scalar.
+
+        """
         shape = self.shape
         if not shape:
             raise TypeError(f"len() of unsized object: {self!r}")
@@ -47,6 +74,13 @@ class _Mixin:
         return shape[0]
 
     def __repr__(self):
+        """Return a concise string representation of the variable.
+
+        :Returns:
+
+            `str`
+
+        """
         dimensions = self.dimensions
         if dimensions is None:
             dimensions = ""
@@ -60,6 +94,13 @@ class _Mixin:
         )
 
     def __str__(self):
+        """Return the description of the variable, without its data.
+
+        :Returns:
+
+            `str`
+
+        """
         return self.dump(display=False, data=False)
 
     def __array__(self, dtype=None, copy=None):
@@ -81,14 +122,18 @@ class _Mixin:
                 An independent numpy array of the data.
 
         """
-        if dtype is not None:
-            raise NotImplementedError("TODO")
-
-        return self[...]
+        return np.asanyarray(self[...], dtype=dtype)
 
     @property
     def __orthogonal_indexing__(self):
-        """Flag to indicate whether indexing is orthogonal."""
+        """Flag to indicate whether indexing is orthogonal.
+
+        :Returns:
+
+            `bool`
+                Always `True`.
+
+        """
         return True
 
     @property
@@ -205,6 +250,9 @@ class _Mixin:
                 If True then include a summary of the variable's data
                 array. If False (the default) then don't include a
                 data summary.
+
+            _level: `int`, optional
+                For internal use only: the indentation level.
 
         :Returns:
 
@@ -435,6 +483,15 @@ class DimensionScale(_Mixin):
         self.attrs = _sorted_dict(self.attrs)
 
     def __repr__(self):
+        """Return a concise string representation of the variable.
+
+        :Returns:
+
+            `str`
+                The name and either the size (for a dimension with no
+                data) or the shape.
+
+        """
         out = f"<{__package__}.{self.__class__.__name__}: {self.name}, "
         if self._data is None:
             out += f"size={self.shape[0]}>"

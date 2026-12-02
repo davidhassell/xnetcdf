@@ -53,9 +53,9 @@ If replacing ``xr_engine``: keep earthkit for reading fields
 dimension discovery (variables, a fixed set of dimension keys, a
 complete grid). Everything downstream of `LazyTensorArray` and the
 CF metadata step should be unaffected, but the options in
-``earthkit_options['profile_options']`` would go. The benefit is no dependence
-on ``xr_engine`` internals; the cost is owning GRIB's edge cases that
-earthkit and cfgrib already handle.
+``earthkit_options['profile_options']`` would go. The benefit is no
+dependence on ``xr_engine`` internals; the cost is owning GRIB's edge
+cases that earthkit and cfgrib already handle.
 
 Spike result (Nov 2026, not committed): own dimension discovery in
 about 240 lines, hooked in place of the builder and returning the same
@@ -149,6 +149,16 @@ class _PicklableLock:
     """
 
     def __init__(self, token=None):
+        """Initialise the lock.
+
+        :Parameters:
+
+            token: `str`, optional
+                Identifies the lock within a process. If not set then
+                a new unique token is generated. A token that has
+                already been used in this process re-uses that lock.
+
+        """
         self._token = token or uuid.uuid4().hex
         with _LOCK_REGISTRY_GUARD:
             self._lock = _LOCK_REGISTRY.setdefault(
@@ -182,16 +192,27 @@ class _PicklableLock:
         self._lock.release()
 
     def __enter__(self):
+        """Acquire the lock on entering the runtime context.
+
+        :Returns:
+
+            `_PicklableLock`
+                The lock itself.
+
+        """
         self._lock.acquire()
         return self
 
     def __exit__(self, *exc):
+        """Release the lock on exiting the runtime context."""
         self._lock.release()
 
     def __getstate__(self):
+        """Return the picklable state, which is just the token."""
         return {"token": self._token}
 
     def __setstate__(self, state):
+        """Restore from the token, re-using any registered lock."""
         self.__init__(state["token"])
 
 
@@ -700,6 +721,15 @@ class LazyTensorArray:
         self.lock = lock if lock is not None else _PicklableLock()
 
     def __getstate__(self):
+        """Return the picklable state.
+
+        :Returns:
+
+            `dict`
+                The instance attributes, with the array namespace
+                replaced by its name when it has one.
+
+        """
         # Array namespace objects hold a module, so pickle them by name
         state = self.__dict__.copy()
         namespace = state["array_namespace"]
@@ -709,6 +739,7 @@ class LazyTensorArray:
         return state
 
     def __setstate__(self, state):
+        """Restore the instance attributes from *state*."""
         self.__dict__.update(state)
 
     @property
@@ -822,11 +853,22 @@ class LazyTensorArray:
             self.tensor = None
 
     def __enter__(self):
-        """Enter the runtime context for this lazy array."""
+        """Enter the runtime context for this lazy array.
+
+        :Returns:
+
+            `LazyTensorArray`
+                The array itself.
+
+        """
         return self
 
     def __exit__(self, *exc):
-        """Exit and release the underlying tensor."""
+        """Exit the runtime context and release the underlying tensor.
+
+        The array is closed with `close`.
+
+        """
         self.close()
 
     def _prepare_tensor_key(self, key):
@@ -1070,7 +1112,14 @@ class LazyTensorArray:
         return arr
 
     def __repr__(self):
-        """Return a concise string representation of the lazy array."""
+        """Return a concise string representation of the lazy array.
+
+        :Returns:
+
+            `str`
+                The variable name, shape and data type.
+
+        """
         return (
             f"LazyTensorArray(name={self._var_name!r}, "
             f"shape={self.shape}, dtype={self.dtype})"
@@ -1122,6 +1171,14 @@ def _resolve_profile(ds, profile):
 @lru_cache(maxsize=1)
 def _get_dataset_builder_cls():
     """Construct and cache the `NetCDFDatasetBuilder` class.
+
+    The class is defined inside this function because its base
+    classes come from the optional, slow-to-import `earthkit.data`
+    package, which is only imported on the first call. The result is
+    cached with ``lru_cache(maxsize=1)``, so subsequent calls return
+    the same class object, rather than redefining the classes. Only
+    the class is cached, not any builder instances, which are created
+    afresh for each dataset.
 
     :Returns:
 
@@ -2159,9 +2216,11 @@ def _name_coordinates_after_standard_names(spec):
         return spec
 
     def rename_tuple(dims):
+        """Return *dims* with the dimension names renamed."""
         return tuple(renames.get(d, d) for d in dims)
 
     def rebuild(container, fix):
+        """Rename the keys of *container* and fix each of its values."""
         items = [(renames.get(k, k), fix(v)) for k, v in container.items()]
         container.clear()
         container.update(items)
@@ -2173,6 +2232,7 @@ def _name_coordinates_after_standard_names(spec):
     rebuild(spec.aux_vars, lambda v: (rename_tuple(v[0]), v[1], v[2]))
 
     def fix_data_var(entry):
+        """Rename the dimensions and coordinates of a data variable."""
         dims, data, attrs = entry
         if "coordinates" in attrs:
             attrs["coordinates"] = " ".join(

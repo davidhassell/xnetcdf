@@ -74,9 +74,20 @@ class NetCDFDataset:
                 close()
 
     def __enter__(self):
-        """Enter the runtime context for this dataset."""
+        """Enter the runtime context for this dataset.
+
+        :Returns:
+
+            `NetCDFDataset`
+                The dataset itself.
+
+        """
         return self
 
     def __exit__(self, *exc):
-        """Exit and close all lazy variable arrays."""
+        """Exit the runtime context and close all lazy variable arrays.
+
+        The arrays are closed with `close`.
+
+        """
         self.close()
