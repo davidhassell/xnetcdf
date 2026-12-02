@@ -122,7 +122,11 @@ class _Mixin:
                 An independent numpy array of the data.
 
         """
-        return np.asanyarray(self[...], dtype=dtype)
+        out = self[...]
+        if dtype is not None:
+            return np.asanyarray(out, dtype=dtype)
+
+        return out
 
     @property
     def __orthogonal_indexing__(self):

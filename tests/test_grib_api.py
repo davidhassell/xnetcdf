@@ -52,6 +52,24 @@ def test_file_mapping_interface(tuv):
     assert t[...].shape == (6, 7, 12)
 
 
+def test_variable_array_dtype(tuv):
+    """`np.asarray` on a variable honours the requested dtype."""
+    with File(tuv) as f:
+        for name in ("t", "level"):
+            v = f[name]
+            expected = v[...]
+            assert np.asarray(v).dtype == expected.dtype
+            np.testing.assert_array_equal(np.asarray(v), expected)
+
+            out = np.asarray(v, dtype="float64")
+            assert out.dtype == np.dtype("float64")
+            np.testing.assert_array_equal(out, expected.astype("float64"))
+
+            # The copy keyword is accepted (and ignored)
+            out = np.asarray(v, dtype="float32", copy=True)
+            assert out.dtype == np.dtype("float32")
+
+
 def test_file_rejects_bad_arguments(tuv):
     """Writing and unknown keywords are errors."""
     with pytest.raises(ValueError):
