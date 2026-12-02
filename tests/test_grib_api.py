@@ -1,4 +1,4 @@
-"""Tests of the public GRIB API: `gribfive.File` and `xnetcdf.Dataset`."""
+"""Tests of the public GRIB API: `grfive.File` and `xnetcdf.Dataset`."""
 
 import io
 import pathlib
@@ -8,8 +8,8 @@ import numpy as np
 import pytest
 
 import xnetcdf
-from xnetcdf.utils.gribfive import File
-from xnetcdf.utils.gribfive.grib_to_netcdf import _parse_options
+from xnetcdf.utils.grfive import File
+from xnetcdf.utils.grfive.grib_to_netcdf import _parse_options
 
 
 @pytest.fixture

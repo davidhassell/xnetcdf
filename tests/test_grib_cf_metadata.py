@@ -8,7 +8,7 @@ import earthkit.data as ekd
 import numpy as np
 import pytest
 
-from xnetcdf.utils.gribfive.grib_to_netcdf import (
+from xnetcdf.utils.grfive.grib_to_netcdf import (
     LazyTensorArray,
     grib_to_netcdf_dataset,
 )
@@ -108,7 +108,7 @@ def test_calendar_changes_numeric_time_values(data_dir, write_grib):
 
 def test_grib_cell_methods_use_existing_time_axis():
     """cell_methods never names the forecast reference time."""
-    from xnetcdf.utils.gribfive.grib_cf_metadata import _format_cell_methods
+    from xnetcdf.utils.grfive.grib_cf_metadata import _format_cell_methods
 
     hints = ("sum", None)
     assert _format_cell_methods(("forecast_reference_time",), hints) is None

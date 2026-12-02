@@ -2009,7 +2009,7 @@ class Dataset(Group):
         earthkit_options: `dict` or `None`, optional
             Options that are used when opening a dataset with the
             ``'earthkit'`` backend, and are passed unchanged as
-            keyword arguments to `gribfive.File`. Setting to `None`
+            keyword arguments to `grfive.File`. Setting to `None`
             (the default) is equivalent to providing an empty
             dictionary. The options are in separate sections, so that
             the keywords of the different libraries can not clash.

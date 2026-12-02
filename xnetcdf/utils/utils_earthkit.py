@@ -20,20 +20,20 @@ def earthkit_read(dataset, options):
 
         options: `dict`
             The ``earthkit_options`` of `xnetcdf.Dataset`, which are
-            passed unchanged as keyword arguments to `gribfive.File`.
+            passed unchanged as keyword arguments to `grfive.File`.
 
     :Returns:
 
-        (`gribfive.File`, `dict`, library)
+        (`grfive.File`, `dict`, library)
             The opened dataset, the dataset's global attributes, and
             the `earthkit.data` library itself.
 
     """
     import earthkit.data as ekd
 
-    from .gribfive import File
+    from .grfive import File
 
-    # The options are passed unchanged to gribfive.File, which
+    # The options are passed unchanged to grfive.File, which
     # validates them
     kwargs = dict(options or {})
 

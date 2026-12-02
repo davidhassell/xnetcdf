@@ -6,8 +6,8 @@ import earthkit.data as ekd
 import numpy as np
 import pytest
 
-from xnetcdf.utils.gribfive.grib_grid_mapping import _cf_attrs_from_proj
-from xnetcdf.utils.gribfive.grib_to_netcdf import (
+from xnetcdf.utils.grfive.grib_grid_mapping import _cf_attrs_from_proj
+from xnetcdf.utils.grfive.grib_to_netcdf import (
     LazyTensorArray,
     _build_cell_bounds,
     _compute_1d_spatial_bounds,
@@ -478,7 +478,7 @@ _ICON_UUID = "a27b8de6-18c4-11e4-820a-b5b098c6a5c0"
 
 def _icon_spec():
     """Cell-centre data on a 4-cell grid, as the converter makes it."""
-    from xnetcdf.utils.gribfive.netcdf_dataset import NetCDFDataset
+    from xnetcdf.utils.grfive.netcdf_dataset import NetCDFDataset
 
     return NetCDFDataset(
         dimensions={"values": 4},
@@ -521,7 +521,7 @@ def icon_grid_file(tmp_path):
 
 def test_icon_mesh_from_grid_file(icon_grid_file):
     """An ICON grid file makes a UGRID mesh topology."""
-    from xnetcdf.utils.gribfive.grib_mesh import _apply_icon_mesh
+    from xnetcdf.utils.grfive.grib_mesh import _apply_icon_mesh
 
     spec = _apply_icon_mesh(
         _icon_spec(), _IconField(_ICON_UUID.replace("-", "")), icon_grid_file
@@ -564,7 +564,7 @@ def test_icon_mesh_from_grid_file(icon_grid_file):
 
 def test_icon_mesh_wrong_grid_file(icon_grid_file):
     """A grid file for different data is an error."""
-    from xnetcdf.utils.gribfive.grib_mesh import _apply_icon_mesh
+    from xnetcdf.utils.grfive.grib_mesh import _apply_icon_mesh
 
     with pytest.raises(ValueError, match="uuidOfHGrid"):
         _apply_icon_mesh(
@@ -580,7 +580,7 @@ def test_icon_mesh_wrong_grid_file(icon_grid_file):
 
 def test_icon_mesh_without_grid_file_warns():
     """No grid file means centres only, with a warning that says so."""
-    from xnetcdf.utils.gribfive.grib_mesh import _apply_icon_mesh
+    from xnetcdf.utils.grfive.grib_mesh import _apply_icon_mesh
 
     spec = _icon_spec()
     with pytest.warns(UserWarning, match="cell bounds and connectivity"):

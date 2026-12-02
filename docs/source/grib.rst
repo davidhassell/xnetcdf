@@ -51,19 +51,19 @@ CF (``'mapping'``). For example:
 
 See `xnetcdf.Dataset` for all of the options.
 
-Using `gribfive` directly
+Using `grfive` directly
 -------------------------
 
 The conversion of GRIB to a netCDFpview is provided by the internal
-`xnetcdf.gribfive` package (which calls `earthkit.data`), whose
-`xnetcdf.gribfive.File` class has the same read-only API as
+`xnetcdf.grfive` package (which calls `earthkit.data`), whose
+`xnetcdf.grfive.File` class has the same read-only API as
 `pyfive.File` and `umfive.File`. It can be used on its own, without
 `xnetcdf.Dataset`, and takes the ``earthkit_options`` sections as
 keyword arguments:
 
 .. code-block:: python
 
-   >>> f = xnetcdf.gribfive.File(
+   >>> f = xnetcdf.grfive.File(
    ...     "era5.grib", mapping={"calendar": "365_day"}
    ... )
    >>> f["t"].shape
