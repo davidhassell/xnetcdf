@@ -1010,8 +1010,17 @@ def test_grib_dump_gfs_soil_layers(data_dir):
 def test_grib_dump_soil_layers(data_dir):
     """Test the dump of a GRIB dataset."""
     with xnetcdf.Dataset(data_dir / "soil_layers.grib1") as p:
+        dump = p.dump(display=False)
+
+        # The units of 'slt' come from the eccodes definitions, where the
+        # separator in "Code table" depends on the eccodes version
+        slt_units = ("'(Code*table 4.213)'", "'(Code.table 4.213)'")
+        assert any(f"units: {u}" in dump for u in slt_units)
+        for u in slt_units:
+            dump = dump.replace(u, slt_units[0])
+
         assert (
-            p.dump(display=False)
+            dump
             == f"""{p.dataset_name}: <xnetcdf.Dataset: /, 3 dimensions, 24 variables, 0 groups>
     Attributes:
         Conventions: 'CF-1.13'

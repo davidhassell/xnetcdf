@@ -117,9 +117,11 @@ def test_rotated_ll_grid_mapping(data_dir):
             crs, "EPSG:4326", always_xy=True
         ).transform(x, y)
         true_lat = ds[0].geography.latitudes()
-        np.testing.assert_allclose(tlat, true_lat)
+        # Loose tolerance, as the reference values are only stored to ~7
+        # significant digits and PROJ versions differ in the last digits
+        np.testing.assert_allclose(tlat, true_lat, rtol=1e-5)
         dlon = (tlon - ds[0].geography.longitudes() + 180) % 360 - 180
-        wrong = np.abs(dlon) > 1e-6
+        wrong = np.abs(dlon) > 1e-4
         assert wrong.sum() <= 2
         assert np.all(np.abs(true_lat[wrong]) == 90)
 

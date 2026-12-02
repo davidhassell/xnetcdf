@@ -1129,9 +1129,13 @@ def _get_dataset_builder_cls():
             `earthkit.data.xr_engine.builder.SingleDatasetBuilder`.
 
     """
-    # Initialise eckit before importing
+    # If eckit is installed, initialise it before importing
     # `earthkit.data.xr_engine.builder` to prevent C++ library
-    # initialisation order conflicts with `pyproj`.
+    # initialisation order conflicts with `pyproj`. This only arises
+    # when eckit comes from pip, as its wheels bundle their own PROJ
+    # library that clashes with the one used by a conda-installed
+    # `pyproj`. It is not needed with an all-conda environment, in
+    # which eckit is absent.
     try:
         import eckit  # noqa: #401
     except ImportError:
