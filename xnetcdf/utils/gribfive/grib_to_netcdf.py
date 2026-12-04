@@ -5,8 +5,8 @@ GRIB metadata, coordinates, and deferred `numpy` array views
 (`LazyTensorArray`) into a `NetCDFDataset` without importing
 ``xarray`` or ``dask``.
 
-Use of ``xr_engine``
---------------------
+Use of `xr_engine`
+------------------
 
 We trust ``earthkit.data.xr_engine`` only up to a point, and use it
 for the part of the job that is hard to get right across all GRIB
@@ -196,12 +196,12 @@ class _PicklableLock:
 
 
 def _get_source_lock(ds):
-    """Return the lock shared by everything reading from *ds*.
+    """The lock shared by everything reading from a `FieldList`.
 
     The lock is cached on *ds* so that all arrays derived from the
     same `earthkit.data.FieldList` (and so the same GRIB file handles
-    and caches) are serialised against each other, whereas arrays
-    from different sources can be read in parallel.
+    and caches) are serialised against each other, whereas arrays from
+    different sources can be read in parallel.
 
     :Parameters:
 
@@ -269,8 +269,10 @@ def _as_fieldlist(ds, source_type, source_kwargs):
 
     :Parameters:
 
-        ds: `str`, `os.PathLike`, `bytes`, file_like, `FieldList`, `Source`, or sequence of `Field`
-            Input GRIB source to normalise.
+        ds:
+            The input GRIB source to normalise, one of : `str`,
+            `os.PathLike`, `bytes`, file_like, `FieldList`, `Source`,
+            or sequence of `Field`.
 
         source_type: `str`, optional
             Explicit `earthkit.data.from_source` source type
@@ -511,8 +513,8 @@ def _extract_grib_step_intervals(fields):
         `dict`
             Maps each end step (in seconds) of a non-instantaneous
             field to its ``(start_seconds, end_seconds)``, or to
-            `None` if fields with that end step disagree on the
-            start step. Empty for instantaneous variables.
+            `None` if fields with that end step disagree on the start
+            step. Empty for instantaneous variables.
 
     """
     step_intervals_s = {}
@@ -624,7 +626,7 @@ class LazyTensorArray:
             Variable name used in `__repr__` and closed-array error
             messages.
 
-        squeeze_axes: `tuple` of `int`, default ()
+        squeeze_axes: `tuple` of `int`,
             Raw axis indices of singleton dimensions to drop from the
             exposed view.
 
@@ -632,27 +634,26 @@ class LazyTensorArray:
             Raw axis indices along which indexing should be reversed.
 
         lock: `_PicklableLock`, optional
-            Lock guarding `earthkit` tensor reads. It should be
-            shared by all arrays backed by the same GRIB source. If
-            not provided, a new lock private to this array is used.
+            Lock guarding `earthkit` tensor reads. It should be shared
+            by all arrays backed by the same GRIB source. If not
+            provided, a new lock private to this array is used.
 
     .. note:: **Thread safety.** All reads from a GRIB source are
-              serialised by one lock, shared by every array made
-              from that source (see `_get_source_lock`), so
-              concurrent reads from threads are correct but do not
-              run in parallel. This is deliberately conservative.
+              serialised by one lock, shared by every array made from
+              that source (see `_get_source_lock`), so concurrent
+              reads from threads are correct but do not run in
+              parallel. This is deliberately conservative.
               `earthkit.data` has no source-wide lock of its own: its
-              own arrays lock per variable, which does not protect
-              two variables that read from the same file. Decoding
-              in ecCodes does release the GIL (measured in November
-              2026 with ecCodes 2.50.0 and `earthkit.data` 1.3.1: with
-              one handle per thread it was 3.4x faster on 4 threads
-              than on 1, and reads through a shared earthkit field
-              were up to 3.6x faster), and 8 threads reading a
-              shared field list without a lock gave no wrong values.
-              However, that is not a guarantee, as it depends on
-              ecCodes having been built with thread support
-              (``ECCODES_THREADS``, see
+              own arrays lock per variable, which does not protect two
+              variables that read from the same file. Decoding in
+              ecCodes does release the GIL (measured in November 2026
+              with ecCodes 2.50.0 and `earthkit.data` 1.3.1: with one
+              handle per thread it was 3.4x faster on 4 threads than
+              on 1, and reads through a shared earthkit field were up
+              to 3.6x faster), and 8 threads reading a shared field
+              list without a lock gave no wrong values.  However, that
+              is not a guarantee, as it depends on ecCodes having been
+              built with thread support (``ECCODES_THREADS``, see
               `eccodes.codes_get_features`) and on how `earthkit.data`
               shares file handles, which has not been audited. If
               parallel decoding is ever wanted, the lock could be
@@ -743,7 +744,7 @@ class LazyTensorArray:
         return (1,) * n_outer + field_shape[len(field_shape) - n_field :]
 
     def with_squeezed_axis(self, axis):
-        """Return a new `LazyTensorArray` view with *axis* squeezed out.
+        """Return a new `LazyTensorArray` view with squeezed *axis*.
 
         :Parameters:
 
@@ -836,13 +837,13 @@ class LazyTensorArray:
 
             key: `int`, `slice`, `Ellipsis`, array_like, or `tuple`
                 Indexing expression relative to the exposed
-                (squeezed/flipped) view. Integers and integer
-                arrays may be negative. Boolean arrays must be 1-d
-                and span a whole axis. ``None`` is not supported.
-                Multiple array indices are applied independently to
-                their own axes (orthogonal indexing, as in
-                `netCDF4`), not pointwise as in `numpy`. An
-                `IndexError` is raised for out of bounds indices.
+                (squeezed/flipped) view. Integers and integer arrays
+                may be negative. Boolean arrays must be 1-d and span a
+                whole axis. ``None`` is not supported.  Multiple array
+                indices are applied independently to their own axes
+                (orthogonal indexing, as in `netCDF4`), not pointwise
+                as in `numpy`. An `IndexError` is raised for out of
+                bounds indices.
 
         :Returns:
 
@@ -1080,8 +1081,8 @@ class LazyTensorArray:
 def _resolve_profile(ds, profile):
     """Resolve the GRIB profile.
 
-    Resolves ``profile="auto"`` into a concrete `earthkit.data` profile
-    name.
+    Resolves ``profile="auto"`` into a concrete `earthkit.data`
+    profile name.
 
     :Parameters:
 
@@ -1242,7 +1243,7 @@ def _get_dataset_builder_cls():
             :Returns:
 
                 `LazyTensorArray` or `numpy.ndarray`
-                   `LazyTensorArray` when `self.profile.lazy_load` is
+                    `LazyTensorArray` when `self.profile.lazy_load` is
                     True, or a concrete `numpy.ndarray` otherwise.
 
             """
@@ -1408,8 +1409,8 @@ def _get_dataset_builder_cls():
                      Nine-element `tuple` ``(dimensions, coord_vars,
                      dedup_data_vars, dedup_aux_vars, global_attrs,
                      var_orig_dims, coord_orig_dims, raw_cell_methods,
-                     (var_step_intervals, level_intervals))`` ready for
-                     `_apply_cf_metadata`.
+                     (var_step_intervals, level_intervals))`` ready
+                     for `_apply_cf_metadata`.
 
             """
             if self.profile.allow_holes:
@@ -1664,7 +1665,7 @@ def _get_dataset_builder_cls():
         ):
             """Initialise the dataset builder .
 
-            Initialises the dataset builder with profile resolution
+            Initialises the dataqset builder with profile resolution
             and squeeze handling.
 
             :Parameters:
@@ -1761,9 +1762,9 @@ def _layer_dimension_to_depth(spec):
     """Turn a dimension of GRIB2 land layers into a depth coordinate.
 
     The dimension was made by `earthkit` from the scaled value of the
-    first fixed surface (see `grib_to_netcdf_dataset`). Its
-    coordinate is replaced by a depth coordinate, in metres, with the
-    layer bounds. It is then named by
+    first fixed surface (see `grib_to_netcdf_dataset`). Its coordinate
+    is replaced by a depth coordinate, in metres, with the layer
+    bounds. It is then named by
     `_name_coordinates_after_standard_names`.
 
     :Parameters:
@@ -1833,8 +1834,8 @@ def _layer_bounds(field):
 
         `tuple` or `None`
             The ascending ``(lower, upper)`` bounds in the units
-            `earthkit` uses (but see below), or `None` if the field
-            is not on a layer.
+            `earthkit` uses (but see below), or `None` if the field is
+            not on a layer.
 
             In GRIB2 the depth of a layer below the land surface is
             calculated from the scaled values of its two fixed
@@ -1979,8 +1980,8 @@ def _apply_vertical_fixes(spec, ds):
       coordinate (with bounds for a layer), since it can't have more
       than one level. The attributes come from `earthkit`.
 
-    * GRIB1 soil depths are in centimetres, but `earthkit` labels
-      them as metres.
+    * GRIB1 soil depths are in centimetres, but `earthkit` labels them
+      as metres.
 
     :Parameters:
 
@@ -2111,8 +2112,8 @@ def _name_coordinates_after_standard_names(spec):
 
     A coordinate whose ``standard_name`` is in
     `_STANDARD_NAMES_AS_VARIABLE_NAMES` (e.g. ``height``) is renamed
-    to it, along with its dimension (if it is a dimension
-    coordinate), its bounds variable, and all references to them.
+    to it, along with its dimension (if it is a dimension coordinate),
+    its bounds variable, and all references to them.
 
     :Parameters:
 
@@ -2235,9 +2236,9 @@ def _parse_options(mapping, from_source_options, profile_options):
     :Returns:
 
         `tuple`
-            The mapping options (with defaults), the source type,
-            the keywords for the source, the profile, and the
-            keywords for the profile.
+            The mapping options (with defaults), the source type, the
+            keywords for the source, the profile, and the keywords for
+            the profile.
 
     """
     mapping = _options_section(mapping, "mapping")
@@ -2282,28 +2283,31 @@ def grib_to_netcdf_dataset(
 ):
     """Convert GRIB data into a CF compliant `NetCDFDataset`.
 
-    The GRIB messages are read with `earthkit.data`. Variable data
-    are not read until requested: each is a `LazyTensorArray` that
-    reads only the fields that a slice needs. The metadata and
-    coordinates are then made CF compliant (see the notes).
+    The GRIB messages are read with `earthkit.data`. Variable data are
+    not read until requested: each is a `LazyTensorArray` that reads
+    only the fields that a slice needs. The metadata and coordinates
+    are then made CF compliant (see the notes).
 
     :Parameters:
 
-        ds: `str`, os.PathLike, bytes, file-like, FieldList, Source, or sequence of Field
-            Input GRIB source. Accepts local paths, ``file://`` URIs,
-            ``http(s)://`` or ``ftp://`` URLs, ``fsspec`` URIs or
-            ``OpenFile`` objects, raw bytes, open binary streams, an
-            existing `earthkit.data.FieldList`/``Source``, or a
-            sequence of ``Field`` objects.
+        ds:
+            Input GRIB source, one of: `str`, os.PathLike, bytes,
+            file-like, `FieldList`, `Source`, or sequence of `Field`.
+
+            Accepts local paths, ``file://`` URIs, ``http(s)://`` or
+            ``ftp://`` URLs, ``fsspec`` URIs or ``OpenFile`` objects,
+            raw bytes, open binary streams, an existing
+            `earthkit.data.FieldList`/``Source``, or a sequence of
+            ``Field`` objects.
 
         mapping: `dict`, optional
             Options for the mapping to CF. Valid keys are:
 
-            * ``'calendar'``: `str`, default ``'proleptic_gregorian'``.
-              CF calendar name used when encoding datetime
-              coordinates into numeric ``"<unit> since YYYY-01-01"``
-              values. Non-default calendars use ``cftime`` for
-              conversion.
+            * ``'calendar'``: `str`, default
+              ``'proleptic_gregorian'``.  CF calendar name used when
+              encoding datetime coordinates into numeric ``"<unit>
+              since YYYY-01-01"`` values. Non-default calendars use
+              ``cftime`` for conversion.
 
             * ``'decreasing_atmos_pressure'``: `bool`, default True.
               If True, 1-d atmospheric pressure coordinates that are
@@ -2340,14 +2344,14 @@ def grib_to_netcdf_dataset(
               grid, the ICON horizontal grid file (netCDF) that has
               the same ``uuidOfHGrid`` as the GRIB. The GRIB only
               gives the cell centres, so the file is needed to create
-              the UGRID mesh topology (node coordinates and face to node
-              connectivity), which defines the cells. If it is not
-              given then a warning is issued, and only the cell centre
-              latitudes and longitudes are created. It is ignored for
-              other grids.
+              the UGRID mesh topology (node coordinates and face to
+              node connectivity), which defines the cells. If it is
+              not given then a warning is issued, and only the cell
+              centre latitudes and longitudes are created. It is
+              ignored for other grids.
 
-            Setting to `None` (the default) is equivalent to
-            providing an empty dictionary.
+            Setting to `None` (the default) is equivalent to providing
+            an empty dictionary.
 
         from_source_options: `dict`, optional
             Options for `earthkit.data.from_source`. The special key
@@ -2363,17 +2367,17 @@ def grib_to_netcdf_dataset(
             ``'auto'``, ``'grib'``, ``'mars'``, or ``'earthkit'``)
             that decides which GRIB keys become dimensions. When
             ``'auto'`` (the default), selects ``'mars'`` if MARS keys
-            (``mars.class`` or ``levtype``) can be read from the
-            first field, which is almost always the case, even for
-            files not made with MARS, and ``'grib'`` otherwise. All
-            other keys are passed as keyword arguments to the
-            profile (for example ``lazy_load=False``,
-            ``extra_dims=...``, ``allow_holes=True``,
-            ``rename_dims=...``, or ``add_earthkit_attrs=True``,
-            which defaults to False here). ``'squeeze'`` can't be
-            set here, but in *mapping*. A profile name or object may
-            be given instead of a dictionary. Setting to `None` (the
-            default) is equivalent to providing an empty dictionary.
+            (``mars.class`` or ``levtype``) can be read from the first
+            field, which is almost always the case, even for files not
+            made with MARS, and ``'grib'`` otherwise. All other keys
+            are passed as keyword arguments to the profile (for
+            example ``lazy_load=False``, ``extra_dims=...``,
+            ``allow_holes=True``, ``rename_dims=...``, or
+            ``add_earthkit_attrs=True``, which defaults to False
+            here). ``'squeeze'`` can't be set here, but in
+            *mapping*. A profile name or object may be given instead
+            of a dictionary. Setting to `None` (the default) is
+            equivalent to providing an empty dictionary.
 
     :Returns:
 
@@ -2404,8 +2408,8 @@ def grib_to_netcdf_dataset(
       ``startStep``/``endStep`` intervals of each variable, and for
       layers (``topLevel``/``bottomLevel``, or the GRIB2 bounding
       surfaces). The value of a layer coordinate is the midpoint of
-      its bounds. A single level or layer gets a scalar coordinate.
-      A layer with a missing bound (e.g. the deepest GRIB1 ECMWF soil
+      its bounds. A single level or layer gets a scalar coordinate.  A
+      layer with a missing bound (e.g. the deepest GRIB1 ECMWF soil
       layer) gets no coordinate, since a CF coordinate variable can
       not contain missing values.
 
@@ -2430,8 +2434,9 @@ def grib_to_netcdf_dataset(
       in place of the computed latitude and longitude
       coordinates. Reduced Gaussian grids have a single horizontal
       ``values`` dimension, with latitude and longitude as auxiliary
-      coordinates. Data on unstructured ICON grids also get a UGRID mesh
-      topology, if the ICON grid file is provided (see *mapping*).
+      coordinates. Data on unstructured ICON grids also get a UGRID
+      mesh topology, if the ICON grid file is provided (see
+      *mapping*).
 
     * Sets a ``_FillValue``, and returns missing points as that value
       instead of NaN.
