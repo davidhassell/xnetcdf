@@ -8,8 +8,8 @@ import numpy as np
 from .utils import (
     NetCDFError,
     cdl_format,
-    earthkit_read,
     get_dimensions_from_defining_group,
+    grfive_read,
     h5py_read,
     hdf5_dimension_names,
     hdf5_parse_group_structure,
@@ -42,7 +42,7 @@ _read_functions = {
     "umfive": umfive_read,
     "netCDF4": netCDF4_read,
     "scipy": scipy_read,
-    "earthkit": earthkit_read,
+    "grfive": grfive_read,
     "xarray": xarray_read,
     "h5py": h5py_read,
 }
@@ -91,7 +91,7 @@ class Mixin:
             `str`
                 The name of the backend API, one of ``'pyfive'``,
                 ``'zarr'``, ``'umfive'``, ``'netCDF4'``,
-                ``'scipy'``, ``'earthkit'``, ``'xarray'``, and
+                ``'scipy'``, ``'grfive'``, ``'xarray'``, and
                 ``'h5py'``
 
         """
@@ -1823,9 +1823,8 @@ class Dataset(Group):
 
     Additionaly, a dataset may be provided as (a subclass of) any of
     the following backend objects: `pyfive.File`, `zarr.Group`,
-    `umfive.File`, `netCDF4.Dataset` `earthkit.data.FieldList`,
-    `xarray.Dataset`, and `xarray.DataTree`, `h5py.File`, and
-    `scipy.io.netcdf_file`. See the *dataset* parameter for details.
+    `umfive.File`, `grfive.File`, `netCDF4.Dataset`, `xarray.Dataset`,
+    and `xarray.DataTree`, `h5py.File`, and `scipy.io.netcdf_file`. See the *dataset* parameter for details.
 
     :Dataset definition:
 
@@ -1899,8 +1898,8 @@ class Dataset(Group):
 
             * Any of the following backend objects (see the *backend*
               parameter) that defines a dataset: `pyfive.File`,
-              `zarr.Group`, `umfive.File`, `netCDF4.Dataset`,
-              `earthkit.data.FieldList`, `xarray.Dataset`, and
+              `zarr.Group`, `umfive.File`, `grfive.File`,
+              `netCDF4.Dataset`, `xarray.Dataset`, and
               `xarray.DataTree`, `h5py.File`, and
               `scipy.io.netcdf_file`
 
@@ -1924,7 +1923,7 @@ class Dataset(Group):
             providing the ordered sequence of backends:
 
             ``('pyfive', 'zarr', 'umfive', 'netCDF4', 'scipy',
-            'earthkit', 'xarray', 'h5py')``
+            'grfive', 'xarray', 'h5py')``
 
             If the dataset is given as a (subclass of a) backend
             object, then that backend must be one of the backends
@@ -1946,7 +1945,7 @@ class Dataset(Group):
             ``'umfive'``       `umfive`                PP, fields file
             ``'netCDF4'``      `netCDF4`               netCDF-4, netCDF-3
             ``'scipy'``        `scipy`                 netCDF-3
-            ``'earthkit'``     `earthkit.data`         GRIB
+            ``'grfive'``       `grfive`                GRIB
             ``'xarray'``       `xarray`                Kerchunk
             ``'h5py'``         `h5py`                  netCDF-4
             =================  ======================  ===================
@@ -2006,9 +2005,9 @@ class Dataset(Group):
             can't be set to a different value. The ``filename``
             argument can not be provided.
 
-        earthkit_options: `dict` or `None`, optional
+        grfive_options: `dict` or `None`, optional
             Options that are used when opening a dataset with the
-            ``'earthkit'`` backend, and are passed unchanged as
+            ``'grfive'`` backend, and are passed unchanged as
             keyword arguments to `grfive.File`. Setting to `None`
             (the default) is equivalent to providing an empty
             dictionary. The options are in separate sections, so that
@@ -2193,7 +2192,7 @@ class Dataset(Group):
         structural_metadata_strategy="minimal",
         pyfive_options=None,
         umfive_options=None,
-        earthkit_options=None,
+        grfive_options=None,
         h5py_options=None,
         scipy_options=None,
         netCDF4_options=None,
@@ -2237,8 +2236,8 @@ class Dataset(Group):
         if scipy_options:
             read_options["scipy"] = scipy_options
 
-        if earthkit_options:
-            read_options["earthkit"] = earthkit_options
+        if grfive_options:
+            read_options["grfive"] = grfive_options
 
         if xarray_options:
             read_options["xarray"] = xarray_options

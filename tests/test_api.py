@@ -15,7 +15,7 @@ def test_xnetcdf_default_backend_order():
         "umfive",
         "netCDF4",
         "scipy",
-        "earthkit",
+        "grfive",
         "xarray",
         "h5py",
     )

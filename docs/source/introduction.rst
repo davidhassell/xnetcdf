@@ -34,7 +34,7 @@ dataset:
 - `umfive`
 - `netCDF4`
 - `scipy`
-- `earthkit`
+- `grfive`
 - `xarray`
 - `h5py`
 
@@ -69,7 +69,7 @@ supported backends (shown in brackets) are:
 - `UK Met Office fields file
   <https://artefacts.ceda.ac.uk/badc_datadocs/um/umdp_F3-UMDPF3.pdf>`_
   (`umfive`)
-- `GRIB <https://library.wmo.int/idurl/4/35625>`_ (`earthkit`)
+- `GRIB <https://library.wmo.int/idurl/4/35625>`_ (`grfive`)
 - `Kerchunk <https://fsspec.github.io/kerchunk>`_ (`zarr`, `xarray`)
 
 Dataset definitions
@@ -89,9 +89,8 @@ dataset definitions:
 
 - Any of the following allowed backend objects that accesses the
   dataset: `pyfive.File`, `zarr.Group`, `umfive.File`,
-  `netCDF4.Dataset`, `scipy.io.netcdf_file`,
-  `earthkit.data.FieldList`, `xarray.Dataset`, `xarray.DataTree`, and
-  `h5py.File`.
+  `grfive.File`, `netCDF4.Dataset`, `scipy.io.netcdf_file`,
+  `xarray.Dataset`, `xarray.DataTree`, and `h5py.File`.
 
 - Any object ``x`` that accesses the dataset and has the same API as
   one of the allowed backend objects. In pratice, this means any
