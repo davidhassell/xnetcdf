@@ -1823,8 +1823,9 @@ class Dataset(Group):
 
     Additionaly, a dataset may be provided as (a subclass of) any of
     the following backend objects: `pyfive.File`, `zarr.Group`,
-    `umfive.File`, `grfive.File`, `netCDF4.Dataset`, `xarray.Dataset`,
-    and `xarray.DataTree`, `h5py.File`, and `scipy.io.netcdf_file`. See the *dataset* parameter for details.
+    `umfive.File`, `netCDF4.Dataset`, `scipy.io.netcdf_file`,
+    `grfive.File`, `xarray.Dataset`, `xarray.DataTree`, and
+    `h5py.File`, and . See the *dataset* parameter for details.
 
     :Dataset definition:
 
@@ -1898,10 +1899,9 @@ class Dataset(Group):
 
             * Any of the following backend objects (see the *backend*
               parameter) that defines a dataset: `pyfive.File`,
-              `zarr.Group`, `umfive.File`, `grfive.File`,
-              `netCDF4.Dataset`, `xarray.Dataset`, and
-              `xarray.DataTree`, `h5py.File`, and
-              `scipy.io.netcdf_file`
+              `zarr.Group`, `umfive.File`, `netCDF4.Dataset`,
+              `scipy.io.netcdf_file`, `grfive.File`, `xarray.Dataset`,
+              `xarray.DataTree`, and `h5py.File`.
 
             * Any object ``x`` that defines a dataset and has the same
               API as one of the allowed backend objects. In practice,
@@ -2006,49 +2006,13 @@ class Dataset(Group):
             argument can not be provided.
 
         grfive_options: `dict` or `None`, optional
-            Options that are used when opening a dataset with the
-            ``'grfive'`` backend, and are passed unchanged as
-            keyword arguments to `grfive.File`. Setting to `None`
-            (the default) is equivalent to providing an empty
-            dictionary. The options are in separate sections, so that
-            the keywords of the different libraries can not clash.
-            Any unknown key raises an exception. The provided
-            dictionaries are not modified.
-
-            * ``'from_source_options'``: Keyword arguments that are
-              passed to `earthkit.data.from_source`. The special key
-              ``'name'`` is the source type (such as ``'file'`` or
-              ``'stream'``) that bypasses automatic detection.
-
-            * ``'profile_options'``: Keyword arguments that are passed
-              to the `earthkit.data.xr_engine` profile, such as
-              ``lazy_load`` or ``extra_dims``. The special key
-              ``'name'`` is the profile (``'auto'``, ``'mars'``,
-              ``'grib'``, etc.), and defaults to ``'auto'``. A profile
-              name may be given instead of a dictionary. The key
-              ``'squeeze'`` can't be set here, but in ``'mapping'``.
-
-            * ``'mapping'``: Options for the mapping of the GRIB
-              metadata to CF. ``'calendar'`` (default
-              ``'proleptic_gregorian'``) is the CF calendar of the
-              time coordinates. ``'decreasing_atmos_pressure'``
-              (default `True`) reverses strictly increasing 1-d air
-              pressure coordinates to decreasing. ``'squeeze'``
-              (default `True`) drops size 1, non-horizontal dimensions
-              from the data variables.  ``'derive_bounds'`` (default
-              `True`) derives mid-point cell bounds for equally
-              spaced 1-d horizontal coordinates, which GRIB does not
-              define; set to `False` to omit them.
-              ``'unstructured_grid_file'``
-              (default `None`) is the ICON horizontal grid file that
-              defines the UGRID mesh topology of data on an unstructured
-              ICON grid. Without it only the cell centres are created,
-              with a warning.
-
-            For example: ``{'from_source_options': {'name': 'stream'},
-            'profile_options': {'name': 'mars', 'extra_dims':
-            ['step']}, 'mapping': {'calendar': '365_day',
-            'decreasing_atmos_pressure': False}}``
+            Keyword arguments that are passed to `grfive.File` when
+            opening a dataset with the ``'grfive'`` backend. Setting
+            to `None` (the default) is equivalent to providing an
+            empty dictionary. The keyword argument ``mode='r'`` is
+            always automatically applied, even when not provided, and
+            can't be set to a different value. The ``filename``
+            argument can not be provided.
 
         netCDF4_options: `dict` or `None`, optional
             Keyword arguments that are passed to `netCDF4.Dataset`
@@ -2269,7 +2233,9 @@ class Dataset(Group):
                 )
                 # Change 'netcdf_file' to 'scipy' for now (see the
                 # definition of `xnetcdf.backends`).
-                backend = ["scipy" if b == "netcdf_file" else b for b in backend]
+                backend = [
+                    "scipy" if b == "netcdf_file" else b for b in backend
+                ]
 
             try:
                 read_functions = {b: _read_functions[b] for b in backend}

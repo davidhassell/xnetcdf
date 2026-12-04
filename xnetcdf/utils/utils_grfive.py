@@ -49,10 +49,15 @@ def grfive_read(dataset, options):
             dataset_name = "<grfive-like>"
 
     else:
+        options = options.copy()
+        mode = options.pop("mode", "r")
+        if mode != "r":
+            raise ValueError(f"Can't set mode={mode!r} in grfive_options")
+
         dataset, dataset_name, protocol = get_dataset_name_and_protocol(
             dataset
         )
-        nc = grfive.File(dataset, **kwargs)
+        nc = grfive.File(dataset, mode="r", **kwargs)
 
         library = grfive
         owns_accessor = True
