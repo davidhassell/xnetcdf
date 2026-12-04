@@ -401,19 +401,53 @@ def _as_fieldlist(ds, source_type, source_kwargs):
     )
 
 
-def _fix_land_fraction_attrs(attrs):
-    """Correct the attributes of a land-sea mask that is a fraction.
+def _fix_fraction_units(attrs, grib_units):
+    """Correct the units of a variable whose GRIB units are ``(0 - 1)``.
 
-    GRIB names the ECMWF ``lsm`` parameter ``land_binary_mask``, but
-    its values are a fraction between 0 and 1 (units ``(0 - 1)``),
-    which CF describes with ``land_area_fraction`` and units ``1``.
-    Only that parameter (``paramId`` 172) is changed, so that no data
-    need be read to decide.
+    `earthkit` aliases the GRIB units ``(0 - 1)``, which are a
+    fraction, to ``percent``, which would be wrong by a factor of
+    100. They are set to the CF units ``1`` instead. No data need be
+    read to decide.
 
     :Parameters:
 
         attrs: `dict`
             The variable attributes, updated in-place.
+
+        grib_units: `str` or `None`
+            The GRIB ``units`` key of the variable's first field.
+
+    :Returns:
+
+        `None`
+
+    """
+    if str(grib_units or "").replace(" ", "") == "(0-1)":
+        attrs["units"] = "1"
+
+
+def _fix_land_fraction_attrs(attrs, grib_units):
+    """Correct the attributes of a land-sea mask that is a fraction.
+
+    GRIB names the ECMWF ``lsm`` parameter ``land_binary_mask``, but
+    its values are a fraction between 0 and 1 (units ``(0 - 1)``),
+    which CF describes with ``land_area_fraction`` and units ``1``.
+    If the GRIB units are instead a percentage (``percent`` or
+    ``%``), the CF units are ``0.01``. Only that parameter
+    (``paramId`` 172) is changed, so that no data need be read to
+    decide.
+
+    The raw GRIB units are needed because `earthkit` aliases
+    ``(0 - 1)`` to ``percent``, so the ``units`` attribute can't
+    distinguish a fraction from a percentage.
+
+    :Parameters:
+
+        attrs: `dict`
+            The variable attributes, updated in-place.
+
+        grib_units: `str` or `None`
+            The GRIB ``units`` key of the variable's first field.
 
     :Returns:
 
@@ -426,10 +460,16 @@ def _fix_land_fraction_attrs(attrs):
     ):
         return
 
-    units = str(attrs.get("units", "")).replace(" ", "")
-    if units in ("(0-1)", "percent", "%"):
-        attrs["standard_name"] = "land_area_fraction"
-        attrs["units"] = "1"
+    units = str(grib_units or "").replace(" ", "")
+    if units == "(0-1)":
+        cf_units = "1"
+    elif units in ("percent", "%"):
+        cf_units = "0.01"
+    else:
+        return
+
+    attrs["standard_name"] = "land_area_fraction"
+    attrs["units"] = cf_units
 
 
 def _extract_grib_cell_method_hints(source):
@@ -1465,7 +1505,9 @@ def _get_dataset_builder_cls():
                         attrs.update(ek_attrs)
 
                 attrs.update(vb.fixed_local_attrs)
-                _fix_land_fraction_attrs(attrs)
+                grib_units = _field_meta(vb.tensor.source[0], "units")
+                _fix_fraction_units(attrs, grib_units)
+                _fix_land_fraction_attrs(attrs, grib_units)
                 if attrs.get("units") == "dimensionless":
                     attrs["units"] = "1"
 

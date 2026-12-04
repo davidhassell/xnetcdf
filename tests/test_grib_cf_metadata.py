@@ -465,3 +465,71 @@ def test_grib_fractional_land_sea_mask_attrs(data_dir):
         _, _, attrs = spec.data_vars["lsm"]
         assert attrs["standard_name"] == "land_area_fraction"
         assert attrs["units"] == "1"
+
+
+def test_grib_fraction_units_not_percent(data_dir, tmp_path):
+    """A ``(0 - 1)`` variable is not reported as a percentage."""
+    import eccodes
+
+    with open(data_dir / "lsm.N128.grib", "rb") as f:
+        handle = eccodes.codes_grib_new_from_file(f)
+
+    # Total cloud cover, which has GRIB units ``(0 - 1)``
+    eccodes.codes_set(handle, "paramId", 164)
+    path = tmp_path / "tcc.grib"
+    with open(path, "wb") as f:
+        eccodes.codes_write(handle, f)
+
+    eccodes.codes_release(handle)
+    with grib_to_netcdf_dataset(str(path)) as spec:
+        _, _, attrs = spec.data_vars["tcc"]
+        assert attrs["standard_name"] == "cloud_area_fraction"
+        assert attrs["units"] == "1"
+
+
+@pytest.mark.parametrize(
+    "units, expected",
+    [("(0 - 1)", "1"), ("percent", "0.01"), ("%", "0.01")],
+)
+def test_fix_land_fraction_attrs_units(units, expected):
+    """Fractional and percentage land masks get the right CF units."""
+    from xnetcdf.utils.gribfive.grib_to_netcdf import _fix_land_fraction_attrs
+
+    attrs = {
+        "paramId": 172,
+        "standard_name": "land_binary_mask",
+        "units": "percent",  # as earthkit reports both "(0 - 1)" and "%"
+    }
+    _fix_land_fraction_attrs(attrs, units)
+    assert attrs["standard_name"] == "land_area_fraction"
+    assert attrs["units"] == expected
+
+
+def test_fix_fraction_units():
+    """GRIB ``(0 - 1)`` units are ``1``, not earthkit's ``percent``."""
+    from xnetcdf.utils.gribfive.grib_to_netcdf import _fix_fraction_units
+
+    attrs = {"units": "percent"}
+    _fix_fraction_units(attrs, "(0 - 1)")
+    assert attrs["units"] == "1"
+
+    attrs = {"units": "percent"}
+    _fix_fraction_units(attrs, "%")
+    assert attrs["units"] == "percent"
+
+
+def test_fix_land_fraction_attrs_other_units_unchanged():
+    """A mask with other units is left alone."""
+    from xnetcdf.utils.gribfive.grib_to_netcdf import _fix_land_fraction_attrs
+
+    attrs = {
+        "paramId": 172,
+        "standard_name": "land_binary_mask",
+        "units": "K",
+    }
+    _fix_land_fraction_attrs(attrs, "K")
+    assert attrs == {
+        "paramId": 172,
+        "standard_name": "land_binary_mask",
+        "units": "K",
+    }
