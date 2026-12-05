@@ -2065,77 +2065,57 @@ class Dataset(Group):
             Options that are used when opening a dataset with the
             ``'zarr'`` backend. Setting to `None` (the default) is
             equivalent to providing an empty dictionary. The options
-            are in separate sections, so that the keywords of the
-            different libraries can not clash. Any unknown key raises
-            an exception. The provided dictionaries are not modified.
+            are in separate sections, each specified wit hthe
+            following keys:
 
-            * ``'open'``: Keyword arguments that are passed to
-              `zarr.open`. The keyword argument ``mode='r'`` is always
-              automatically applied, even when not provided, and can't
-              be set to a different value. The ``store`` argument can
-              not be provided.
+            * ``'open'``: A dictionary of of keyword arguments that
+              are passed to `zarr.open`. The keyword argument
+              ``mode='r'`` is always automatically applied, even when
+              not provided, and can't be set to a different value. The
+              ``store`` argument can not be provided.
 
-            * ``'mapping'``: Options for the interpretation of the
-              dataset. ``'dimension_search'`` is how to interpret a
-              Zarr or Kerchunk dataset dimension name that contains no
-              group-separator characters, such as ``dim`` (as opposed
-              to ``group/dim``, ``/group/dim``, ``../dim``,
-              etc.). Ignored for other dataset types.
+            * ``'cf_mapping'``: Options for the interpretation of the
+              dataset.
 
-              For a Zarr or Kerchunk dataset, setting this may be
-              necessary for the correct interpretation of the dataset
-              in the event that its dimensions are named
-              inconsistently with CF conventions (section 2.7
-              Groups). It must be one of ``'closest_ancestor'`` (the
-              default), ``'furthest_ancestor'`` or ``'local'``,
-              which are described under *zarr_dimension_search*.
+              ``'dimension_search'`` is how to interpret a Zarr or
+              Kerchunk dataset dimension name that contains no
+              group-separator characters (such as ``dim``; as opposed
+              to ``group/dim``, ``/group/dim``, ``../dim``, etc.), and
+              may take the following values:
+
+              * ``'closest_ancestor'``: This is the default and is the
+                behaviour defined by the CF conventions (section 2.7
+                Groups). Assume that the sub-group dimension is the
+                same as the dimension with the same name and size in
+                an ancestor group, if one exists. If multiple such
+                dimensions exist, then the correspondence is with the
+                dimension in the ancestor group that is **closest** to
+                the sub-group (i.e. that is furthest away from the
+                root group).
+
+              * ``'furthest_ancestor'``: This behaviour is different
+                to that defined by the CF conventions (section 2.7
+                Groups). Assume that the sub-group dimension is the
+                same as the one with the same name and size in an
+                ancestor group, if one exists. If multiple such
+                dimensions exist, then the correspondence is with the
+                dimension in the ancestor group that is **furthest
+                away** from the sub-group (i.e. that is closest to the
+                root group).
+
+              * ``'local'``: This behaviour is different to that
+                defined by the CF conventions (section 2.7
+                Groups). Assume that the sub-group dimension is
+                different to any with the same name and size in all
+                ancestor groups.
 
             For example: ``{'open': {'storage_options': {'anon':
-            True}}, 'mapping': {'dimension_search': 'local'}}``
-
-            .. note:: Providing a flat dictionary of `zarr.open`
-                      keywords is deprecated, and is recast to
-                      ``{'open': options}`` with a warning.
+            True}}, 'cf_mapping': {'dimension_search': 'local'}}``
 
         zarr_dimension_search: `str` or `None`, optional
-            Deprecated. Use ``zarr_options={'mapping':
-            {'dimension_search': ...}}`` instead. If set, then a
-            warning is issued and the value is recast to the new
-            form. It is an error to set both.
-
-            The possible values of ``dimension_search`` are:
-
-            * ``'closest_ancestor'``
-
-              This is the default and is the behaviour defined by the
-              CF conventions (section 2.7 Groups).
-
-              Assume that the sub-group dimension is the same as the
-              dimension with the same name and size in an ancestor
-              group, if one exists. If multiple such dimensions exist,
-              then the correspondence is with the dimension in the
-              ancestor group that is **closest** to the sub-group
-              (i.e. that is furthest away from the root group).
-
-            * ``'furthest_ancestor'``
-
-              This behaviour is different to that defined by the CF
-              conventions (section 2.7 Groups).
-
-              Assume that the sub-group dimension is the same as the
-              one with the same name and size in an ancestor group, if
-              one exists. If multiple such dimensions exist, then the
-              correspondence is with the dimension in the ancestor
-              group that is **furthest away** from the sub-group
-              (i.e. that is closest to the root group).
-
-            * ``'local'``
-
-              This behaviour is different to that defined by the CF
-              conventions (section 2.7 Groups).
-
-              Assume that the sub-group dimension is different to any
-              with the same name and size in all ancestor groups.
+            Deprecated at version NEXTVERSION. Use
+            ``zarr_options={'cf_mapping': {'dimension_search': ...}}``
+            instead.
 
         verbose: `int`, optional
             Set the verbosity. If *verbose* is ``0`` there is no
