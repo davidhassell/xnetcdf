@@ -5,15 +5,11 @@ Installation
 
 The only library needed to import `xnetcdf`, besides Python, is
 `numpy` (version 2.0.0 or later). Each of the backend libraries
-`pyfive`, `netCDF4`, `zarr`, `umfive`, `scipy`, `grfive`,
-`xarray`, and `h5py` is only imported when that backend is used to
-read a dataset, so it is not a problem, in general, if a backend
-library is not importable it just reduces the size of the pool of
-backends that are available for reading a dataset.
-
-The `grfive` backend, which reads GRIB datasets, uses
-`earthkit-data`, `pyproj`, and `cftime`, which are installed with
-`grfive`.
+`pyfive`, `zarr`, `umfive`, `netCDF4`, `scipy`, `grfive`, `xarray`,
+and `h5py` is only imported when that backend is used to read a
+dataset, so it is not a problem, in general, if a backend library is
+not importable it just reduces the size of the pool of backends that
+are available for reading a dataset.
 
 Nonetheless, installing `xnetcdf` also installs all of the backend
 libraries, so that any supported format can be read without further
@@ -23,8 +19,8 @@ steps. `xnetcdf` can be installed using ``pip`` using the command:
 
     $ pip install xnetcdf
 
-A ``conda`` package, which also installs all of the backend
-libraries, is available from conda-forge:
+A ``conda`` package, which also installs all of the backend libraries,
+is available from conda-forge:
 
 .. code-block:: console
 

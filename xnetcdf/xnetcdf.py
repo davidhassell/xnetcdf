@@ -1934,14 +1934,16 @@ class Dataset(Group):
             read attempts, which can be expensive, especially for
             remote datasets.
 
-            The available backends, and the formats they can read,
-            are:
+            The available backends, and the formats they would
+            typically read by default (even though are some backends
+            can read more other formats, too), are:
 
             =================  ======================  ===================
             Backend            Library                 Dataset formats
             =================  ======================  ===================
             ``'pyfive'``       `pyfive`                netCDF-4
-            ``'zarr'``         `zarr`                  Zarr v3, Zarr v2
+            ``'zarr'``         `zarr`                  Zarr v3, Zarr v2,
+                                                       Kerchunk
             ``'umfive'``       `umfive`                PP, fields file
             ``'netCDF4'``      `netCDF4`               netCDF-4, netCDF-3
             ``'scipy'``        `scipy`                 netCDF-3
@@ -1949,11 +1951,6 @@ class Dataset(Group):
             ``'xarray'``       `xarray`                Kerchunk
             ``'h5py'``         `h5py`                  netCDF-4
             =================  ======================  ===================
-
-            Note that some of these backends can themselves read
-            multiple dataset formats, not all of which are shown
-            here. Note that the `xarray` library is itself an
-            interface to other backends.
 
             *Example:*
               To only attempt ``'netCDF4'``: ``'netCDF4'`` or
