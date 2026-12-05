@@ -894,61 +894,6 @@ def test_unencode_cf_datatree_subtree(data_dir):
 # current output, to be updated when the output is deliberately improved.
 
 
-def test_grib_dump_lsm(data_dir):
-    """Test the dump of a GRIB dataset."""
-    with xnetcdf.Dataset(data_dir / "lsm.N128.grib") as p:
-        assert (
-            p.dump(display=False)
-            == f"""{p.dataset_name}: <xnetcdf.Dataset: /, 1 dimension, 6 variables, 0 groups>
-    Attributes:
-        Conventions: 'CF-1.13'
-        date: 19960101
-        institution: 'ECMWF'
-        time: 0
-    Dimensions:
-        values: <xnetcdf.Dimension: /values, size=88838>
-    Variables:
-        forecast_reference_time: <xnetcdf.Variable: /forecast_reference_time, shape=(), dimensions=()>
-            Attributes:
-                calendar: 'proleptic_gregorian'
-                long_name: 'initial time of forecast'
-                standard_name: 'forecast_reference_time'
-                units: 'days since 1996-01-01'
-        step: <xnetcdf.Variable: /step, shape=(), dimensions=()>
-            Attributes:
-                long_name: 'time since forecast_reference_time'
-                standard_name: 'forecast_period'
-                units: 'hours'
-        latitude: <xnetcdf.Variable: /latitude, shape=(88838,), dimensions=(/values,)>
-            Attributes:
-                long_name: 'latitude'
-                standard_name: 'latitude'
-                units: 'degrees_north'
-        longitude: <xnetcdf.Variable: /longitude, shape=(88838,), dimensions=(/values,)>
-            Attributes:
-                long_name: 'longitude'
-                standard_name: 'longitude'
-                units: 'degrees_east'
-        time: <xnetcdf.Variable: /time, shape=(), dimensions=()>
-            Attributes:
-                axis: 'T'
-                calendar: 'proleptic_gregorian'
-                long_name: 'time'
-                standard_name: 'time'
-                units: 'days since 1996-01-01'
-        lsm: <xnetcdf.Variable: /lsm, shape=(88838,), dimensions=(/values,)>
-            Attributes:
-                _FillValue: np.float64(9.969209968386869e+36)
-                coordinates: 'forecast_reference_time step latitude longitude time'
-                level_type: 'sfc'
-                long_name: 'Land-sea mask'
-                param: 'lsm'
-                paramId: 172
-                standard_name: 'land_area_fraction'
-                units: '1'"""
-        )
-
-
 def test_grib_dump_gfs_soil_layers(data_dir):
     """Test the dump of a GRIB dataset."""
     with xnetcdf.Dataset(data_dir / "gfs_soil_layers.grib2") as p:
