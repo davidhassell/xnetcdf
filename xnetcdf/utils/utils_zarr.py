@@ -381,8 +381,7 @@ def zarr_parse_options(options, dimension_search=None):
             section = {}
         elif not isinstance(section, Mapping):
             raise TypeError(
-                f"zarr_options[{name!r}] must be a dictionary. "
-                f"Got {section!r}"
+                f"zarr_options[{name!r}] must be a dictionary. Got {section!r}"
             )
 
         sections[name] = dict(section)
@@ -414,6 +413,7 @@ def zarr_parse_options(options, dimension_search=None):
         sections["open"],
         mapping.get("dimension_search", _DEFAULT_DIMENSION_SEARCH),
     )
+
 
 def zarr_raw_dimension_names(variable):
     """Return the raw dimension names for a variable.

@@ -7,7 +7,7 @@ def grfive_read(dataset, options):
     """Read a dataset with `grfive`.
 
     .. versionadded:: NEXTVERSION
-    
+
     :Parameters:
 
         dataset:

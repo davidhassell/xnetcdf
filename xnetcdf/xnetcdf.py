@@ -50,7 +50,7 @@ _read_functions = {
 # Include 'netcdf_file' to ease the transition to 'scipy' for upstream
 # libraries. 'netcdf_file' will still work (for now), but using it
 # will trigger a deprecation warning.
-backends = tuple(_read_functions) + ('netcdf_file',)
+backends = tuple(_read_functions) + ("netcdf_file",)
 """Supported backends available for accessing datasets, in the order in
 which access is attempted."""
 

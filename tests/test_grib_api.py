@@ -39,7 +39,7 @@ def test_dataset_autodetects_grib(tuv):
 def test_dataset_grfive_options(tuv):
     """`grfive_options` reach `grfive.File` unchanged."""
     options = {
-        "mapping": {"decreasing_atmos_pressure": False, "squeeze": False},
+        "cf_mapping": {"decreasing_atmos_pressure": False, "squeeze": False},
         "profile_options": {"name": "grib"},
     }
     with xnetcdf.Dataset(tuv, grfive_options=options) as ds:

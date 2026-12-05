@@ -1297,9 +1297,7 @@ def test_xnetcdf_zarr_deprecated_options(data_dir):
 
     # A flat dictionary of zarr.open keywords
     with pytest.warns(DeprecationWarning, match="flat dictionary"):
-        with xnetcdf.Dataset(
-            dataset, zarr_options={"zarr_format": 3}
-        ) as p:
+        with xnetcdf.Dataset(dataset, zarr_options={"zarr_format": 3}) as p:
             assert p.backend_api == "zarr"
 
     with pytest.warns(DeprecationWarning):
