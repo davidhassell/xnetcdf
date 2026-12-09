@@ -1818,7 +1818,8 @@ class Dataset(Group):
 
     Supported dataset formats that can be read by at least one of the
     supported backends are: netCDF-4, netCDF-3, Zarr v3, Zarr v2, UK
-    Met Office PP, UK Met Office fields file, GRIB, and Kerchunk.
+    Met Office PP, UK Met Office fields file, GRIB, Icechunk, and
+    Kerchunk.
 
     Additionaly, a dataset may be provided as (a subclass of) any of
     the following backend objects: `pyfive.File`, `zarr.Group`,
@@ -1896,18 +1897,13 @@ class Dataset(Group):
             * A directory-like object that accesses the dataset (such
               as `fsspec.mapping.FSMap`)
 
+            * An `icechunk.IcechunkStore`.
+
             * Any of the following backend objects (see the *backend*
               parameter) that defines a dataset: `pyfive.File`,
               `zarr.Group`, `umfive.File`, `netCDF4.Dataset`,
               `scipy.io.netcdf_file`, `grfive.File`, `xarray.Dataset`,
               `xarray.DataTree`, and `h5py.File`.
-
-            * An `icechunk.IcechunkStore`, read with the ``'zarr'``
-              backend. The user is responsible for creating the
-              store, including choosing the branch, tag, or snapshot
-              (e.g. ``icechunk.Repository.open(
-              icechunk.local_filesystem_storage("repo.ic")
-              ).readonly_session("main").store``).
 
             * Any object ``x`` that defines a dataset and has the same
               API as one of the allowed backend objects. In practice,
@@ -1949,7 +1945,7 @@ class Dataset(Group):
             =================  ======================  ===================
             ``'pyfive'``       `pyfive`                netCDF-4
             ``'zarr'``         `zarr`                  Zarr v3, Zarr v2,
-                                                       Kerchunk
+                                                       Icechunk, Kerchunk
             ``'umfive'``       `umfive`                PP, fields file
             ``'netCDF4'``      `netCDF4`               netCDF-4, netCDF-3
             ``'scipy'``        `scipy`                 netCDF-3
@@ -2083,11 +2079,11 @@ class Dataset(Group):
             * ``'cf_mapping'``: Options for the interpretation of the
               dataset.
 
-              ``'dimension_search'`` is how to interpret a Zarr or
-              Kerchunk dataset dimension name that contains no
-              group-separator characters (such as ``dim``; as opposed
-              to ``group/dim``, ``/group/dim``, ``../dim``, etc.), and
-              may take the following values:
+              ``'dimension_search'`` is how to interpret a Zarr,
+              Icechunk, or Kerchunk dataset dimension name that
+              contains no group-separator characters (such as ``dim``;
+              as opposed to ``group/dim``, ``/group/dim``, ``../dim``,
+              etc.), and may take the following values:
 
               * ``'closest_ancestor'``: This is the default and is the
                 behaviour defined by the CF conventions (section 2.7
