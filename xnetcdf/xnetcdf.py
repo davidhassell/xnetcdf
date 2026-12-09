@@ -1902,6 +1902,13 @@ class Dataset(Group):
               `scipy.io.netcdf_file`, `grfive.File`, `xarray.Dataset`,
               `xarray.DataTree`, and `h5py.File`.
 
+            * An `icechunk.IcechunkStore`, read with the ``'zarr'``
+              backend. The user is responsible for creating the
+              store, including choosing the branch, tag, or snapshot
+              (e.g. ``icechunk.Repository.open(
+              icechunk.local_filesystem_storage("repo.ic")
+              ).readonly_session("main").store``).
+
             * Any object ``x`` that defines a dataset and has the same
               API as one of the allowed backend objects. In practice,
               this means any object ``x`` for which ``isinstance(x,

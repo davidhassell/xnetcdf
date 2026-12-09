@@ -5,6 +5,8 @@ Version 0.4.0
 
 * Ignore a dictionary-valued attribute that has no netCDF-4
   representation (https://github.com/NCAS-CMS/xnetcdf/issues/30)
+* Read icechunk stores with the ``zarr`` backend, and give them an
+  informative dataset name
 
 Version 0.3.0
 -------------
