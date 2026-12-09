@@ -54,10 +54,7 @@ supported backends (shown in brackets) are:
 
 - `netCDF-4
   <https://docs.unidata.ucar.edu/nug/current/netcdf_introduction.html>`_
-  (`pyfive`, `zarr`, `netCDF4`, `xarray`, `h5py`)
-- `netCDF-3
-  <https://docs.unidata.ucar.edu/nug/current/netcdf_introduction.html>`_
-  (`netCDF4`, `scipy`)
+  (`pyfive`, `netCDF4`, `xarray`, `h5py`)
 - `Zarr v3
   <https://zarr-specs.readthedocs.io/en/latest/specs.html>`_
   (`zarr`, `xarray`)
@@ -69,7 +66,12 @@ supported backends (shown in brackets) are:
 - `UK Met Office fields file
   <https://artefacts.ceda.ac.uk/badc_datadocs/um/umdp_F3-UMDPF3.pdf>`_
   (`umfive`)
+- `netCDF-3
+  <https://docs.unidata.ucar.edu/nug/current/netcdf_introduction.html>`_
+  (`netCDF4`, `scipy`)
 - `GRIB <https://library.wmo.int/idurl/4/35625>`_ (`grfive`)
+- `Icechunk <https://icechunk.io/en/stable/reference/spec-v2-1>`_
+  (`zarr`, `xarray`)
 - `Kerchunk <https://fsspec.github.io/kerchunk>`_ (`zarr`, `xarray`)
 
 Dataset definitions
