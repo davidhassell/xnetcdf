@@ -34,7 +34,7 @@ dataset:
 - `umfive`
 - `netCDF4`
 - `scipy`
-- `earthkit`
+- `grfive`
 - `xarray`
 - `h5py`
 
@@ -54,10 +54,7 @@ supported backends (shown in brackets) are:
 
 - `netCDF-4
   <https://docs.unidata.ucar.edu/nug/current/netcdf_introduction.html>`_
-  (`pyfive`, `zarr`, `netCDF4`, `xarray`, `h5py`)
-- `netCDF-3
-  <https://docs.unidata.ucar.edu/nug/current/netcdf_introduction.html>`_
-  (`netCDF4`, `scipy`)
+  (`pyfive`, `netCDF4`, `xarray`, `h5py`)
 - `Zarr v3
   <https://zarr-specs.readthedocs.io/en/latest/specs.html>`_
   (`zarr`, `xarray`)
@@ -69,7 +66,12 @@ supported backends (shown in brackets) are:
 - `UK Met Office fields file
   <https://artefacts.ceda.ac.uk/badc_datadocs/um/umdp_F3-UMDPF3.pdf>`_
   (`umfive`)
-- `GRIB <https://library.wmo.int/idurl/4/35625>`_ (`earthkit`)
+- `netCDF-3
+  <https://docs.unidata.ucar.edu/nug/current/netcdf_introduction.html>`_
+  (`netCDF4`, `scipy`)
+- `GRIB <https://library.wmo.int/idurl/4/35625>`_ (`grfive`)
+- `Icechunk <https://icechunk.io/en/stable/reference/spec-v2-1>`_
+  (`zarr`, `xarray`)
 - `Kerchunk <https://fsspec.github.io/kerchunk>`_ (`zarr`, `xarray`)
 
 Dataset definitions
@@ -89,9 +91,8 @@ dataset definitions:
 
 - Any of the following allowed backend objects that accesses the
   dataset: `pyfive.File`, `zarr.Group`, `umfive.File`,
-  `netCDF4.Dataset`, `scipy.io.netcdf_file`,
-  `earthkit.data.FieldList`, `xarray.Dataset`, `xarray.DataTree`, and
-  `h5py.File`.
+  `grfive.File`, `netCDF4.Dataset`, `scipy.io.netcdf_file`,
+  `xarray.Dataset`, `xarray.DataTree`, and `h5py.File`.
 
 - Any object ``x`` that accesses the dataset and has the same API as
   one of the allowed backend objects. In pratice, this means any

@@ -8,4 +8,3 @@ API Reference
    api_group
    api_variable
    api_dimension
-   api_gribfive

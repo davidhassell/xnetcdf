@@ -15,12 +15,12 @@ sys.path.insert(0, os.path.abspath("../../src"))
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
 project = "xnetcdf"
-copyright = f"{datetime.date.today().year}, xnetcdf Development Team"
-author = "xnetcdf Development Team"
+copyright = f"{datetime.date.today().year}, {project} Development Team"
+author = f"{project} Development Team"
 
 # The release number of the installed package, without any development
 # or local version suffix (e.g. "0.4.0" from "0.4.0.dev5+g1a2b3c4.d2026")
-version = re.match(r"\d+(\.\d+)*", _package_version("xnetcdf")).group()
+version = re.match(r"\d+(\.\d+)*", _package_version(project)).group()
 release = version
 
 # -- General configuration ---------------------------------------------------

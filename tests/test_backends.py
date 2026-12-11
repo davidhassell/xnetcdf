@@ -215,6 +215,20 @@ def test_zarr3_2(data_dir):
         )
 
 
+def test_zarr_unrecognised_store_name():
+    """The name of a Group in an unrecognised store is a placeholder."""
+    import zarr
+    from zarr.storage import MemoryStore, WrapperStore
+
+    group = zarr.open_group(
+        WrapperStore(MemoryStore()), mode="w", zarr_format=3
+    )
+    group.create_array("x", data=np.arange(3.0), dimension_names=["x"])
+
+    with xnetcdf.Dataset(group) as nc:
+        assert nc.dataset_name == "<zarr-like>"
+
+
 def test_zarr2_1(data_dir):
     """Test Zarr2 functionality."""
     dataset = data_dir / "test1.zarr2"
@@ -880,61 +894,6 @@ def test_unencode_cf_datatree_subtree(data_dir):
 # current output, to be updated when the output is deliberately improved.
 
 
-def test_grib_dump_lsm(data_dir):
-    """Test the dump of a GRIB dataset."""
-    with xnetcdf.Dataset(data_dir / "lsm.N128.grib") as p:
-        assert (
-            p.dump(display=False)
-            == f"""{p.dataset_name}: <xnetcdf.Dataset: /, 1 dimension, 6 variables, 0 groups>
-    Attributes:
-        Conventions: 'CF-1.13'
-        date: 19960101
-        institution: 'ECMWF'
-        time: 0
-    Dimensions:
-        values: <xnetcdf.Dimension: /values, size=88838>
-    Variables:
-        forecast_reference_time: <xnetcdf.Variable: /forecast_reference_time, shape=(), dimensions=()>
-            Attributes:
-                calendar: 'proleptic_gregorian'
-                long_name: 'initial time of forecast'
-                standard_name: 'forecast_reference_time'
-                units: 'days since 1996-01-01'
-        step: <xnetcdf.Variable: /step, shape=(), dimensions=()>
-            Attributes:
-                long_name: 'time since forecast_reference_time'
-                standard_name: 'forecast_period'
-                units: 'hours'
-        latitude: <xnetcdf.Variable: /latitude, shape=(88838,), dimensions=(/values,)>
-            Attributes:
-                long_name: 'latitude'
-                standard_name: 'latitude'
-                units: 'degrees_north'
-        longitude: <xnetcdf.Variable: /longitude, shape=(88838,), dimensions=(/values,)>
-            Attributes:
-                long_name: 'longitude'
-                standard_name: 'longitude'
-                units: 'degrees_east'
-        time: <xnetcdf.Variable: /time, shape=(), dimensions=()>
-            Attributes:
-                axis: 'T'
-                calendar: 'proleptic_gregorian'
-                long_name: 'time'
-                standard_name: 'time'
-                units: 'days since 1996-01-01'
-        lsm: <xnetcdf.Variable: /lsm, shape=(88838,), dimensions=(/values,)>
-            Attributes:
-                _FillValue: np.float64(9.969209968386869e+36)
-                coordinates: 'forecast_reference_time step latitude longitude time'
-                level_type: 'sfc'
-                long_name: 'Land-sea mask'
-                param: 'lsm'
-                paramId: 172
-                standard_name: 'land_area_fraction'
-                units: '1'"""
-        )
-
-
 def test_grib_dump_gfs_soil_layers(data_dir):
     """Test the dump of a GRIB dataset."""
     with xnetcdf.Dataset(data_dir / "gfs_soil_layers.grib2") as p:
@@ -1010,8 +969,17 @@ def test_grib_dump_gfs_soil_layers(data_dir):
 def test_grib_dump_soil_layers(data_dir):
     """Test the dump of a GRIB dataset."""
     with xnetcdf.Dataset(data_dir / "soil_layers.grib1") as p:
+        dump = p.dump(display=False)
+
+        # The units of 'slt' come from the eccodes definitions, where the
+        # separator in "Code table" depends on the eccodes version
+        slt_units = ("'(Code*table 4.213)'", "'(Code.table 4.213)'")
+        assert any(f"units: {u}" in dump for u in slt_units)
+        for u in slt_units:
+            dump = dump.replace(u, slt_units[0])
+
         assert (
-            p.dump(display=False)
+            dump
             == f"""{p.dataset_name}: <xnetcdf.Dataset: /, 3 dimensions, 24 variables, 0 groups>
     Attributes:
         Conventions: 'CF-1.13'

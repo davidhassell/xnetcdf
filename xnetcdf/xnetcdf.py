@@ -8,8 +8,8 @@ import numpy as np
 from .utils import (
     NetCDFError,
     cdl_format,
-    earthkit_read,
     get_dimensions_from_defining_group,
+    grfive_read,
     h5py_read,
     hdf5_dimension_names,
     hdf5_parse_group_structure,
@@ -42,7 +42,7 @@ _read_functions = {
     "umfive": umfive_read,
     "netCDF4": netCDF4_read,
     "scipy": scipy_read,
-    "earthkit": earthkit_read,
+    "grfive": grfive_read,
     "xarray": xarray_read,
     "h5py": h5py_read,
 }
@@ -50,7 +50,7 @@ _read_functions = {
 # Include 'netcdf_file' to ease the transition to 'scipy' for upstream
 # libraries. 'netcdf_file' will still work (for now), but using it
 # will trigger a deprecation warning.
-backends = tuple(_read_functions) + ('netcdf_file',)
+backends = tuple(_read_functions) + ("netcdf_file",)
 """Supported backends available for accessing datasets, in the order in
 which access is attempted."""
 
@@ -91,7 +91,7 @@ class Mixin:
             `str`
                 The name of the backend API, one of ``'pyfive'``,
                 ``'zarr'``, ``'umfive'``, ``'netCDF4'``,
-                ``'scipy'``, ``'earthkit'``, ``'xarray'``, and
+                ``'scipy'``, ``'grfive'``, ``'xarray'``, and
                 ``'h5py'``
 
         """
@@ -1822,9 +1822,9 @@ class Dataset(Group):
 
     Additionaly, a dataset may be provided as (a subclass of) any of
     the following backend objects: `pyfive.File`, `zarr.Group`,
-    `umfive.File`, `netCDF4.Dataset` `earthkit.data.FieldList`,
-    `xarray.Dataset`, and `xarray.DataTree`, `h5py.File`, and
-    `scipy.io.netcdf_file`. See the *dataset* parameter for details.
+    `umfive.File`, `netCDF4.Dataset`, `scipy.io.netcdf_file`,
+    `grfive.File`, `xarray.Dataset`, `xarray.DataTree`, and
+    `h5py.File`, and . See the *dataset* parameter for details.
 
     :Dataset definition:
 
@@ -1899,9 +1899,8 @@ class Dataset(Group):
             * Any of the following backend objects (see the *backend*
               parameter) that defines a dataset: `pyfive.File`,
               `zarr.Group`, `umfive.File`, `netCDF4.Dataset`,
-              `earthkit.data.FieldList`, `xarray.Dataset`, and
-              `xarray.DataTree`, `h5py.File`, and
-              `scipy.io.netcdf_file`
+              `scipy.io.netcdf_file`, `grfive.File`, `xarray.Dataset`,
+              `xarray.DataTree`, and `h5py.File`.
 
             * Any object ``x`` that defines a dataset and has the same
               API as one of the allowed backend objects. In practice,
@@ -1923,7 +1922,7 @@ class Dataset(Group):
             providing the ordered sequence of backends:
 
             ``('pyfive', 'zarr', 'umfive', 'netCDF4', 'scipy',
-            'earthkit', 'xarray', 'h5py')``
+            'grfive', 'xarray', 'h5py')``
 
             If the dataset is given as a (subclass of a) backend
             object, then that backend must be one of the backends
@@ -1934,26 +1933,23 @@ class Dataset(Group):
             read attempts, which can be expensive, especially for
             remote datasets.
 
-            The available backends, and the formats they can read,
-            are:
+            The available backends, and the formats they would
+            typically read by default (even though are some backends
+            can read more other formats, too), are:
 
             =================  ======================  ===================
             Backend            Library                 Dataset formats
             =================  ======================  ===================
             ``'pyfive'``       `pyfive`                netCDF-4
-            ``'zarr'``         `zarr`                  Zarr v3, Zarr v2
+            ``'zarr'``         `zarr`                  Zarr v3, Zarr v2,
+                                                       Kerchunk
             ``'umfive'``       `umfive`                PP, fields file
             ``'netCDF4'``      `netCDF4`               netCDF-4, netCDF-3
             ``'scipy'``        `scipy`                 netCDF-3
-            ``'earthkit'``     `earthkit.data`         GRIB
+            ``'grfive'``       `grfive`                GRIB
             ``'xarray'``       `xarray`                Kerchunk
             ``'h5py'``         `h5py`                  netCDF-4
             =================  ======================  ===================
-
-            Note that some of these backends can themselves read
-            multiple dataset formats, not all of which are shown
-            here. Note that the `xarray` library is itself an
-            interface to other backends.
 
             *Example:*
               To only attempt ``'netCDF4'``: ``'netCDF4'`` or
@@ -2005,50 +2001,14 @@ class Dataset(Group):
             can't be set to a different value. The ``filename``
             argument can not be provided.
 
-        earthkit_options: `dict` or `None`, optional
-            Options that are used when opening a dataset with the
-            ``'earthkit'`` backend, and are passed unchanged as
-            keyword arguments to `gribfive.File`. Setting to `None`
-            (the default) is equivalent to providing an empty
-            dictionary. The options are in separate sections, so that
-            the keywords of the different libraries can not clash.
-            Any unknown key raises an exception. The provided
-            dictionaries are not modified.
-
-            * ``'from_source_options'``: Keyword arguments that are
-              passed to `earthkit.data.from_source`. The special key
-              ``'name'`` is the source type (such as ``'file'`` or
-              ``'stream'``) that bypasses automatic detection.
-
-            * ``'profile_options'``: Keyword arguments that are passed
-              to the `earthkit.data.xr_engine` profile, such as
-              ``lazy_load`` or ``extra_dims``. The special key
-              ``'name'`` is the profile (``'auto'``, ``'mars'``,
-              ``'grib'``, etc.), and defaults to ``'auto'``. A profile
-              name may be given instead of a dictionary. The key
-              ``'squeeze'`` can't be set here, but in ``'mapping'``.
-
-            * ``'mapping'``: Options for the mapping of the GRIB
-              metadata to CF. ``'calendar'`` (default
-              ``'proleptic_gregorian'``) is the CF calendar of the
-              time coordinates. ``'decreasing_atmos_pressure'``
-              (default `True`) reverses strictly increasing 1-d air
-              pressure coordinates to decreasing. ``'squeeze'``
-              (default `True`) drops size 1, non-horizontal dimensions
-              from the data variables.  ``'derive_bounds'`` (default
-              `True`) derives mid-point cell bounds for equally
-              spaced 1-d horizontal coordinates, which GRIB does not
-              define; set to `False` to omit them.
-              ``'unstructured_grid_file'``
-              (default `None`) is the ICON horizontal grid file that
-              defines the UGRID mesh topology of data on an unstructured
-              ICON grid. Without it only the cell centres are created,
-              with a warning.
-
-            For example: ``{'from_source_options': {'name': 'stream'},
-            'profile_options': {'name': 'mars', 'extra_dims':
-            ['step']}, 'mapping': {'calendar': '365_day',
-            'decreasing_atmos_pressure': False}}``
+        grfive_options: `dict` or `None`, optional
+            Keyword arguments that are passed to `grfive.File` when
+            opening a dataset with the ``'grfive'`` backend. Setting
+            to `None` (the default) is equivalent to providing an
+            empty dictionary. The keyword argument ``mode='r'`` is
+            always automatically applied, even when not provided, and
+            can't be set to a different value. The ``filename``
+            argument can not be provided.
 
         netCDF4_options: `dict` or `None`, optional
             Keyword arguments that are passed to `netCDF4.Dataset`
@@ -2104,77 +2064,57 @@ class Dataset(Group):
             Options that are used when opening a dataset with the
             ``'zarr'`` backend. Setting to `None` (the default) is
             equivalent to providing an empty dictionary. The options
-            are in separate sections, so that the keywords of the
-            different libraries can not clash. Any unknown key raises
-            an exception. The provided dictionaries are not modified.
+            are in separate sections, each specified wit hthe
+            following keys:
 
-            * ``'open'``: Keyword arguments that are passed to
-              `zarr.open`. The keyword argument ``mode='r'`` is always
-              automatically applied, even when not provided, and can't
-              be set to a different value. The ``store`` argument can
-              not be provided.
+            * ``'open'``: A dictionary of of keyword arguments that
+              are passed to `zarr.open`. The keyword argument
+              ``mode='r'`` is always automatically applied, even when
+              not provided, and can't be set to a different value. The
+              ``store`` argument can not be provided.
 
-            * ``'mapping'``: Options for the interpretation of the
-              dataset. ``'dimension_search'`` is how to interpret a
-              Zarr or Kerchunk dataset dimension name that contains no
-              group-separator characters, such as ``dim`` (as opposed
-              to ``group/dim``, ``/group/dim``, ``../dim``,
-              etc.). Ignored for other dataset types.
+            * ``'cf_mapping'``: Options for the interpretation of the
+              dataset.
 
-              For a Zarr or Kerchunk dataset, setting this may be
-              necessary for the correct interpretation of the dataset
-              in the event that its dimensions are named
-              inconsistently with CF conventions (section 2.7
-              Groups). It must be one of ``'closest_ancestor'`` (the
-              default), ``'furthest_ancestor'`` or ``'local'``,
-              which are described under *zarr_dimension_search*.
+              ``'dimension_search'`` is how to interpret a Zarr or
+              Kerchunk dataset dimension name that contains no
+              group-separator characters (such as ``dim``; as opposed
+              to ``group/dim``, ``/group/dim``, ``../dim``, etc.), and
+              may take the following values:
+
+              * ``'closest_ancestor'``: This is the default and is the
+                behaviour defined by the CF conventions (section 2.7
+                Groups). Assume that the sub-group dimension is the
+                same as the dimension with the same name and size in
+                an ancestor group, if one exists. If multiple such
+                dimensions exist, then the correspondence is with the
+                dimension in the ancestor group that is **closest** to
+                the sub-group (i.e. that is furthest away from the
+                root group).
+
+              * ``'furthest_ancestor'``: This behaviour is different
+                to that defined by the CF conventions (section 2.7
+                Groups). Assume that the sub-group dimension is the
+                same as the one with the same name and size in an
+                ancestor group, if one exists. If multiple such
+                dimensions exist, then the correspondence is with the
+                dimension in the ancestor group that is **furthest
+                away** from the sub-group (i.e. that is closest to the
+                root group).
+
+              * ``'local'``: This behaviour is different to that
+                defined by the CF conventions (section 2.7
+                Groups). Assume that the sub-group dimension is
+                different to any with the same name and size in all
+                ancestor groups.
 
             For example: ``{'open': {'storage_options': {'anon':
-            True}}, 'mapping': {'dimension_search': 'local'}}``
-
-            .. note:: Providing a flat dictionary of `zarr.open`
-                      keywords is deprecated, and is recast to
-                      ``{'open': options}`` with a warning.
+            True}}, 'cf_mapping': {'dimension_search': 'local'}}``
 
         zarr_dimension_search: `str` or `None`, optional
-            Deprecated. Use ``zarr_options={'mapping':
-            {'dimension_search': ...}}`` instead. If set, then a
-            warning is issued and the value is recast to the new
-            form. It is an error to set both.
-
-            The possible values of ``dimension_search`` are:
-
-            * ``'closest_ancestor'``
-
-              This is the default and is the behaviour defined by the
-              CF conventions (section 2.7 Groups).
-
-              Assume that the sub-group dimension is the same as the
-              dimension with the same name and size in an ancestor
-              group, if one exists. If multiple such dimensions exist,
-              then the correspondence is with the dimension in the
-              ancestor group that is **closest** to the sub-group
-              (i.e. that is furthest away from the root group).
-
-            * ``'furthest_ancestor'``
-
-              This behaviour is different to that defined by the CF
-              conventions (section 2.7 Groups).
-
-              Assume that the sub-group dimension is the same as the
-              one with the same name and size in an ancestor group, if
-              one exists. If multiple such dimensions exist, then the
-              correspondence is with the dimension in the ancestor
-              group that is **furthest away** from the sub-group
-              (i.e. that is closest to the root group).
-
-            * ``'local'``
-
-              This behaviour is different to that defined by the CF
-              conventions (section 2.7 Groups).
-
-              Assume that the sub-group dimension is different to any
-              with the same name and size in all ancestor groups.
+            Deprecated at version NEXTVERSION. Use
+            ``zarr_options={'cf_mapping': {'dimension_search': ...}}``
+            instead.
 
         verbose: `int`, optional
             Set the verbosity. If *verbose* is ``0`` there is no
@@ -2192,7 +2132,7 @@ class Dataset(Group):
         structural_metadata_strategy="minimal",
         pyfive_options=None,
         umfive_options=None,
-        earthkit_options=None,
+        grfive_options=None,
         h5py_options=None,
         scipy_options=None,
         netCDF4_options=None,
@@ -2236,8 +2176,8 @@ class Dataset(Group):
         if scipy_options:
             read_options["scipy"] = scipy_options
 
-        if earthkit_options:
-            read_options["earthkit"] = earthkit_options
+        if grfive_options:
+            read_options["grfive"] = grfive_options
 
         if xarray_options:
             read_options["xarray"] = xarray_options
@@ -2269,7 +2209,9 @@ class Dataset(Group):
                 )
                 # Change 'netcdf_file' to 'scipy' for now (see the
                 # definition of `xnetcdf.backends`).
-                backend = ["scipy" if b == "netcdf_file" else b for b in backend]
+                backend = [
+                    "scipy" if b == "netcdf_file" else b for b in backend
+                ]
 
             try:
                 read_functions = {b: _read_functions[b] for b in backend}

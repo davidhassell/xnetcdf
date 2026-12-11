@@ -44,7 +44,7 @@ dataset:
 - `umfive`
 - `netCDF4`
 - `scipy.io.netcdf_file`
-- `earthkit` (GRIB)
+- `grfive` (GRIB)
 - `xarray`
 - `h5py`
 
@@ -148,7 +148,7 @@ also work with other Python versions.
 
 The only library needed to import `xnetcdf`, besides Python, is
 `numpy`. Each of the backend libraries `pyfive`, `netCDF4`, `zarr`,
-`umfive`, `earthkit-data`, `xarray`, `h5py`, and
+`umfive`, `grfive`, `xarray`, `h5py`, and
 `scipy.io.netcdf_file` is only imported when that backend is used to
 read a dataset, so it is not a problem, in general, if a backend
 library is not importable, as it just reduces the size of the pool of
