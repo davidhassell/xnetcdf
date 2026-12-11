@@ -207,6 +207,8 @@ $ cd xnetcdf
 $ pytest
 ```
 
+Test coverage is measured with [Codecov](https://app.codecov.io/gh/NCAS-CMS/xnetcdf).
+
 ### Documentation
 
 Build the documentation with `sphinx`:
