@@ -5,11 +5,9 @@ Version 0.4.0
 
 * Ignore a dictionary-valued attribute that has no netCDF-4
   representation (https://github.com/NCAS-CMS/xnetcdf/issues/30)
-* Include GRIB as a dataset format
+* Include GRIB as a dataset format, read by `grfive`
   (https://github.com/NCAS-CMS/xnetcdf/issues/34)
-* Include Icechunk as a dataset format
-  (https://github.com/NCAS-CMS/xnetcdf/issues/35)
-  
+
 Version 0.3.0
 -------------
 

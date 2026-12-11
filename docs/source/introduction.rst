@@ -70,8 +70,6 @@ supported backends (shown in brackets) are:
   <https://docs.unidata.ucar.edu/nug/current/netcdf_introduction.html>`_
   (`netCDF4`, `scipy`)
 - `GRIB <https://library.wmo.int/idurl/4/35625>`_ (`grfive`)
-- `Icechunk <https://icechunk.io/en/stable/reference/spec-v2-1>`_
-  (`zarr`, `xarray`)
 - `Kerchunk <https://fsspec.github.io/kerchunk>`_ (`zarr`, `xarray`)
 
 Dataset definitions

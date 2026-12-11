@@ -2067,20 +2067,20 @@ class Dataset(Group):
             are in separate sections, each specified wit hthe
             following keys:
 
-            * ``'open'``: A dictionary of of keyword arguments that
-              are passed to `zarr.open`. The keyword argument
-              ``mode='r'`` is always automatically applied, even when
-              not provided, and can't be set to a different value. The
-              ``store`` argument can not be provided.
+            * ``'open'``: A `dict` of keyword arguments that are
+              passed to `zarr.open`. The keyword argument ``mode='r'``
+              is always automatically applied, even when not provided,
+              and can't be set to a different value. The ``store``
+              argument can not be provided.
 
-            * ``'cf_mapping'``: Options for the interpretation of the
-              dataset.
+            * ``'cf_mapping'``: A `dict` of options for the
+              interpretation of the dataset.
 
-              ``'dimension_search'`` is how to interpret a Zarr or
-              Kerchunk dataset dimension name that contains no
-              group-separator characters (such as ``dim``; as opposed
-              to ``group/dim``, ``/group/dim``, ``../dim``, etc.), and
-              may take the following values:
+              The ``'dimension_search'`` key specifies how to
+              interpret a Zarr or Kerchunk dataset dimension name that
+              contains no group-separator characters (such as ``dim``;
+              as opposed to ``group/dim``, ``/group/dim``, ``../dim``,
+              etc.), and may take the following values:
 
               * ``'closest_ancestor'``: This is the default and is the
                 behaviour defined by the CF conventions (section 2.7
